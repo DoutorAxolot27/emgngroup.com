@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR" data-lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APSO Studio · EMGN</title>
+    <meta name="description" content="APSO Studio: jogos, mods e apps. Baixe o Peppa Client, o launcher de Minecraft da APSO." />
+    <meta name="theme-color" content="#27162a" />
+    <link rel="icon" href="../assets/apso/peppa.png" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <script src="../js/theme.js"></script>
+    <script src="../js/main.js" defer></script>
+  </head>
+  <body class="apso">
+    <canvas id="pixels" aria-hidden="true"></canvas>
+
+    <header class="topbar">
+      <div class="wrap">
+        <a class="brand" href="./">
+          <img src="../assets/apso/peppa.png" alt="" style="image-rendering: pixelated" />
+          APSO Studio
+        </a>
+        <nav class="nav">
+          <a href="#peppa">Peppa Client</a>
+          <a href="#apps"><span data-l="pt">Apps</span><span data-l="en">Apps</span></a>
+          <a href="../">EMGN</a>
+        </nav>
+        <div class="tools">
+          <button class="icon-btn" id="lang-btn" type="button">EN</button>
+          <button class="icon-btn" id="theme-btn" type="button">☀</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <span class="eyebrow"><span data-l="pt">Uma marca EMGN</span><span data-l="en">An EMGN brand</span></span>
+          <h1>APSO Studio</h1>
+          <p class="lead">
+            <span data-l="pt">Jogos, mods e apps para quem joga. Uma conta só, os mesmos amigos em todos os apps.</span>
+            <span data-l="en">Games, mods and apps for players. One account, the same friends in every app.</span>
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#peppa">
+              <span data-l="pt">Conhecer o Peppa Client</span><span data-l="en">Meet Peppa Client</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="peppa">
+        <div class="wrap">
+          <div class="feature">
+            <div>
+              <span class="eyebrow" style="color: #ff1654">
+                <span data-l="pt">Launcher de Minecraft</span><span data-l="en">Minecraft launcher</span>
+              </span>
+              <h2>Peppa Client</h2>
+              <p class="muted">
+                <span data-l="pt">Um launcher de Minecraft feito pela APSO Studio, com tudo num lugar só:</span>
+                <span data-l="en">A Minecraft launcher made by APSO Studio, with everything in one place:</span>
+              </p>
+              <ul>
+                <li>
+                  <span data-l="pt"><strong>Modo Peppa</strong> para PvP e servidores, <strong>Modo George</strong> para mods e modpacks</span>
+                  <span data-l="en"><strong>Peppa Mode</strong> for PvP and servers, <strong>George Mode</strong> for mods and modpacks</span>
+                </li>
+                <li>
+                  <span data-l="pt">Login com a conta Microsoft original; Forge, NeoForge, Fabric e Quilt; Java certo baixado sozinho</span>
+                  <span data-l="en">Original Microsoft account login; Forge, NeoForge, Fabric and Quilt; the right Java downloaded for you</span>
+                </li>
+                <li>
+                  <span data-l="pt">Editor de modpacks com Modrinth e CurseForge: mods, shaders, texturas, data packs e mapas</span>
+                  <span data-l="en">Modpack editor with Modrinth and CurseForge: mods, shaders, resource packs, data packs and maps</span>
+                </li>
+                <li>
+                  <span data-l="pt">Guarda-roupa de skins, OptiFine em toda versão e mod de HUD para PvP 1.8.9</span>
+                  <span data-l="en">Skin wardrobe, OptiFine on every version and a HUD mod for 1.8.9 PvP</span>
+                </li>
+                <li>
+                  <span data-l="pt">Amigos e servidores favoritos com a Conta APSO</span>
+                  <span data-l="en">Friends and favorite servers with the APSO Account</span>
+                </li>
+              </ul>
+
+              <a class="btn primary" id="peppa-download" href="https://github.com/DoutorAxolot27/PeppaClient/releases/latest" rel="noopener">
+                ⬇ <span data-l="pt">Baixar para Windows</span><span data-l="en">Download for Windows</span>
+              </a>
+              <div class="dl-info" id="peppa-version">
+                <span data-l="pt">Versão mais nova · Windows</span><span data-l="en">Latest version · Windows</span>
+              </div>
+
+              <div class="note">
+                <span data-l="pt">
+                  <strong>O Windows mostrou um aviso azul?</strong> O Peppa Client ainda não tem certificado de assinatura
+                  de código, então o SmartScreen avisa. Clique em <strong>Mais informações → Executar assim mesmo</strong>.
+                  Baixe só por aqui ou pelos
+                  <a href="https://github.com/DoutorAxolot27/PeppaClient/releases" rel="noopener">releases oficiais no GitHub</a>.
+                </span>
+                <span data-l="en">
+                  <strong>Did Windows show a blue warning?</strong> Peppa Client doesn't have a code-signing certificate yet,
+                  so SmartScreen warns you. Click <strong>More info → Run anyway</strong>. Only download it here or from the
+                  <a href="https://github.com/DoutorAxolot27/PeppaClient/releases" rel="noopener">official GitHub releases</a>.
+                </span>
+              </div>
+            </div>
+            <div class="pigs">
+              <img src="../assets/apso/peppa.png" alt="Peppa" />
+              <img src="../assets/apso/george.png" alt="George" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="apps">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow"><span data-l="pt">Os apps</span><span data-l="en">The apps</span></span>
+            <h2><span data-l="pt">Uma conta, vários apps</span><span data-l="en">One account, many apps</span></h2>
+          </div>
+          <div class="grid">
+            <a class="card" href="#peppa" style="--card-color: #ff1654">
+              <span class="tag live"><span data-l="pt">Disponível</span><span data-l="en">Available</span></span>
+              <span class="badge-icon"><img src="../assets/apso/peppa.png" alt="" /></span>
+              <h3>Peppa Client</h3>
+              <p>
+                <span data-l="pt">Launcher de Minecraft com mods, skins e amigos.</span>
+                <span data-l="en">Minecraft launcher with mods, skins and friends.</span>
+              </p>
+              <span class="more"><span data-l="pt">Baixar →</span><span data-l="en">Download →</span></span>
+            </a>
+
+            <div class="card" style="--card-color: #3a46ff">
+              <span class="tag"><span data-l="pt">Em breve</span><span data-l="en">Soon</span></span>
+              <span class="badge-icon"><img src="../assets/apso/george.png" alt="" /></span>
+              <h3>APSO Connect</h3>
+              <p>
+                <span data-l="pt">Mod com amigos e chat dentro do Minecraft.</span>
+                <span data-l="en">A mod with friends and chat inside Minecraft.</span>
+              </p>
+            </div>
+
+            <div class="card" style="--card-color: #00b6ff">
+              <span class="tag"><span data-l="pt">Em breve</span><span data-l="en">Soon</span></span>
+              <span class="badge-icon">C</span>
+              <h3>Concord</h3>
+              <p>
+                <span data-l="pt">
+                  App de chat e comunidades, feito pelo EMGN Studio. Tem conta própria e a opção
+                  <strong>Entrar com APSO</strong> para ver seus amigos do Peppa Client.
+                </span>
+                <span data-l="en">
+                  A chat and communities app made by EMGN Studio. It has its own account and a
+                  <strong>Sign in with APSO</strong> option to see your Peppa Client friends.
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <span>
+          APSO Studio · <span data-l="pt">feito por</span><span data-l="en">made by</span> DoutorAxolot27 ·
+          <span data-l="pt">uma marca</span><span data-l="en">an</span> <a href="../">EMGN</a>
+          <span data-l="en">brand</span>
+        </span>
+        <span>
+          <a href="../privacidade/"><span data-l="pt">Privacidade</span><span data-l="en">Privacy</span></a> ·
+          <span data-l="pt">Não é afiliado à Mojang nem à Microsoft</span>
+          <span data-l="en">Not affiliated with Mojang or Microsoft</span>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

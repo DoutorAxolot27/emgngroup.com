@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR" data-lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacidade · EMGN</title>
+    <meta name="theme-color" content="#07090b" />
+    <link rel="icon" href="../assets/emgn/emgn-logo-cinza.png" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <script src="../js/theme.js"></script>
+    <script src="../js/main.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap">
+        <a class="brand" href="../">
+          <img src="../assets/emgn/emgn-logo-cinza.png" alt="" />
+          EMGN
+        </a>
+        <nav class="nav">
+          <a href="../#marcas"><span data-l="pt">Marcas</span><span data-l="en">Brands</span></a>
+          <a href="../apso/">APSO Studio</a>
+          <a href="./" aria-current="page"><span data-l="pt">Privacidade</span><span data-l="en">Privacy</span></a>
+        </nav>
+        <div class="tools">
+          <button class="icon-btn" id="lang-btn" type="button">EN</button>
+          <button class="icon-btn" id="theme-btn" type="button">☀</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <article class="wrap prose">
+        <!-- ===================== PORTUGUÊS ===================== -->
+        <div data-l="pt">
+          <h1>Privacidade</h1>
+          <p class="muted">
+            Esta página explica o que os sites e apps do grupo EMGN guardam e mandam para fora. Hoje, o único app no ar é
+            o <strong>Peppa Client</strong>, da APSO Studio. Quando outros apps chegarem, eles entram aqui.
+          </p>
+
+          <h2>Este site</h2>
+          <p>
+            O site não tem anúncios, não usa cookies de rastreamento e não coleta estatísticas de uso. Ele só guarda no
+            seu navegador a sua escolha de tema (claro/escuro) e de idioma. Para mostrar a versão mais nova do Peppa
+            Client, o navegador consulta a API do GitHub.
+          </p>
+
+          <h2>Peppa Client</h2>
+          <h3>No seu computador</h3>
+          <p>
+            Tudo fica na pasta de dados do launcher (<code>%APPDATA%\.peppaclient</code> no Windows): perfis, skins,
+            configurações, logs e os tokens das contas (Microsoft e APSO). <strong>Senhas nunca são guardadas.</strong>
+            Nada disso sai do seu computador, a não ser o que está abaixo.
+          </p>
+
+          <h3>Conta APSO (opcional)</h3>
+          <p>
+            Só se você criar uma Conta APSO (aba Amigos). Ela é a mesma para os apps da APSO Studio (Peppa Client, APSO
+            Connect, Concord) e fica no <a href="https://supabase.com" rel="noopener">Supabase</a>, na região de São Paulo.
+          </p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>O que</th><th>Quem vê</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>E-mail e senha (a senha fica criptografada pelo Supabase)</td>
+                  <td>Só o sistema de login. Ninguém vê o seu e-mail.</td>
+                </tr>
+                <tr>
+                  <td>Apelido e o nick do Minecraft que você usa no launcher</td>
+                  <td>Quem tem Conta APSO (para poder te achar e adicionar)</td>
+                </tr>
+                <tr>
+                  <td>Pedidos de amizade e lista de amigos</td>
+                  <td>Só você e a outra pessoa</td>
+                </tr>
+                <tr>
+                  <td>Status online ("Jogando 1.8.9", "No launcher") e quando foi visto por último</td>
+                  <td>Só os seus amigos</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Para apagar a conta e tudo o que está ligado a ela, abra uma issue no
+            <a href="https://github.com/DoutorAxolot27/PeppaClient/issues" rel="noopener">GitHub</a> (sem colocar seu
+            e-mail lá) ou fale com a APSO Studio.
+          </p>
+
+          <h3>Outros serviços</h3>
+          <ul>
+            <li><strong>Microsoft / Xbox / Mojang</strong>: login da conta original, skins e o jogo.</li>
+            <li><strong>Modrinth e CurseForge</strong>: busca e download de mods, shaders, texturas e mapas.</li>
+            <li><strong>optifine.net</strong>: lista de versões do OptiFine (o download é feito por você, no site).</li>
+            <li><strong>GitHub</strong>: aviso de versão nova.</li>
+          </ul>
+          <p>O launcher não tem anúncios nem coleta estatísticas de uso.</p>
+        </div>
+
+        <!-- ===================== ENGLISH ===================== -->
+        <div data-l="en">
+          <h1>Privacy</h1>
+          <p class="muted">
+            This page explains what EMGN group sites and apps store and send out. Today the only app available is
+            <strong>Peppa Client</strong>, by APSO Studio. Other apps will be added here when they launch.
+          </p>
+
+          <h2>This site</h2>
+          <p>
+            This site has no ads, uses no tracking cookies and does not collect usage statistics. It only saves your
+            theme (light/dark) and language choice in your browser. To show the latest Peppa Client version, your
+            browser asks the GitHub API.
+          </p>
+
+          <h2>Peppa Client</h2>
+          <h3>On your computer</h3>
+          <p>
+            Everything stays in the launcher data folder (<code>%APPDATA%\.peppaclient</code> on Windows): profiles,
+            skins, settings, logs and account tokens (Microsoft and APSO). <strong>Passwords are never stored.</strong>
+            None of it leaves your computer, except for what is listed below.
+          </p>
+
+          <h3>APSO Account (optional)</h3>
+          <p>
+            Only if you create an APSO Account (Friends tab). It is shared by APSO Studio apps (Peppa Client, APSO
+            Connect, Concord) and is hosted on <a href="https://supabase.com" rel="noopener">Supabase</a>, in the São
+            Paulo region.
+          </p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>What</th><th>Who can see it</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Email and password (the password is hashed by Supabase)</td>
+                  <td>Only the login system. Nobody sees your email.</td>
+                </tr>
+                <tr>
+                  <td>Username and the Minecraft name you use in the launcher</td>
+                  <td>People with an APSO Account (so they can find and add you)</td>
+                </tr>
+                <tr>
+                  <td>Friend requests and friends list</td>
+                  <td>Only you and the other person</td>
+                </tr>
+                <tr>
+                  <td>Online status ("Playing 1.8.9", "In the launcher") and last seen time</td>
+                  <td>Only your friends</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            To delete your account and everything tied to it, open an issue on
+            <a href="https://github.com/DoutorAxolot27/PeppaClient/issues" rel="noopener">GitHub</a> (without posting
+            your email there) or contact APSO Studio.
+          </p>
+
+          <h3>Other services</h3>
+          <ul>
+            <li><strong>Microsoft / Xbox / Mojang</strong>: original account login, skins and the game.</li>
+            <li><strong>Modrinth and CurseForge</strong>: searching and downloading mods, shaders, resource packs and maps.</li>
+            <li><strong>optifine.net</strong>: the list of OptiFine versions (you download the file yourself on the site).</li>
+            <li><strong>GitHub</strong>: new version notice.</li>
+          </ul>
+          <p>The launcher has no ads and does not collect usage statistics.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <span>© <span data-year>2026</span> EMGN · EmpresasMultiGotaNexos</span>
+        <span>
+          <span data-l="pt">Não é afiliado à Mojang nem à Microsoft</span>
+          <span data-l="en">Not affiliated with Mojang or Microsoft</span>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

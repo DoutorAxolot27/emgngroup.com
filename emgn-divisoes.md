@@ -7,9 +7,9 @@ Para adicionar uma divisão, copie um bloco inteiro (de `###` até a linha `---`
 
 - **Nome completo:** EmpresasMultiGotaNexos (EMGN)
 - **O que é:** a empresa-mãe; um conglomerado, como a Samsung, com várias divisões.
-- **Frase do topo do site:**
+- **Frase do topo do site:** "Várias gotas, um nexo." / "Many drops, one nexus." (provisória, pode trocar)
 - **Logo:** em `assets/emgn/` (fundo transparente, 776×662):
-  - `emgn-logo.png`: colorido, com o centro branco
+  - `emgn-logo.png`: colorido, com o centro transparente (o símbolo some no fundo escuro)
   - `emgn-logo-cinza.png`: colorido, com o centro cinza-claro
   - `emgn-logo-pb.png`: preto e branco
   - `emgn-aneis.png`: só os anéis (sem o símbolo do meio)
