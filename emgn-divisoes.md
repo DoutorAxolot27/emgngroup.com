@@ -7,7 +7,8 @@ Para adicionar uma divisão, copie um bloco inteiro (de `###` até a linha `---`
 
 - **Nome completo:** EmpresasMultiGotaNexos (EMGN)
 - **O que é:** a empresa-mãe; um conglomerado, como a Samsung, com várias divisões.
-- **Frase do topo do site:** "Várias gotas, um nexo." / "Many drops, one nexus." (provisória, pode trocar)
+- **Origem do nome:** Empresas (grupo de empresas) · Multi (muitas, como as empresas do Tio Patinhas) · Gota (começou como EMG, EmpresasGotinha) · Nexos (da GotaNexa Studios)
+- **Frase do topo do site:** nenhuma por enquanto (o título é o próprio nome)
 - **Logo:** em `assets/emgn/` (fundo transparente, 776×662):
   - `emgn-logo.png`: colorido, com o centro transparente (o símbolo some no fundo escuro)
   - `emgn-logo-cinza.png`: colorido, com o centro cinza-claro
@@ -85,6 +86,16 @@ Para adicionar uma divisão, copie um bloco inteiro (de `###` até a linha `---`
 - **Produtos:**
 - **Logo / cores:**
 - **Subdomínio:** `puraprime.emgngroup.com` (sugestão)
+- **Status:** (existe / ideia)
+
+---
+
+### GotaNexa Studios
+- **Área:** jogos de Roblox
+- **O que faz:** estúdio de Roblox (deu o "Nexos" do nome EMGN)
+- **Produtos:**
+- **Logo / cores:**
+- **Subdomínio:** `gotanexa.emgngroup.com` (sugestão)
 - **Status:** (existe / ideia)
 
 ---
