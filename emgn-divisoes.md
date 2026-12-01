@@ -35,7 +35,7 @@ Para adicionar uma divisão, copie um bloco inteiro (de `###` até a linha `---`
 - **O que faz:** estúdio de jogos, mods e apps para jogadores
 - **Produtos:** mods APSO, Peppa Client (pronto), APSO Connect (em breve), Concord (em breve; feito pelo EMGN Studio, com opção "Entrar com APSO")
 - **Logo / cores:** as do Peppa Client (já definidas no `site-emgn.md`)
-- **Subdomínio:** `apso.emgngroup.com`
+- **Subdomínio:** `apso.emgngroup.com` (repositório `apso.emgngroup.com`, redireciona para `emgngroup.com/apso/`)
 - **Status:** existe de verdade
 
 ---
