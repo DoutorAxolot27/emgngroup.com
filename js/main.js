@@ -63,29 +63,56 @@ document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new D
 
 /* ---------- download do Peppa Client (versão mais nova) ---------- */
 const dlBtn = document.getElementById("peppa-download");
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
 if (dlBtn) {
-  const RELEASES = "https://github.com/DoutorAxolot27/PeppaClient/releases/latest";
+  // Uma chamada só à API (o limite sem login é 60 por hora): pega as últimas versões,
+  // usa a mais nova para o botão e mostra a lista em "Novidades".
   const info = document.getElementById("peppa-version");
-  fetch("https://api.github.com/repos/DoutorAxolot27/PeppaClient/releases/latest", {
+  const list = document.getElementById("peppa-releases");
+  fetch("https://api.github.com/repos/DoutorAxolot27/PeppaClient/releases?per_page=6", {
     headers: { Accept: "application/vnd.github+json" },
   })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((rel) => {
+    .then((all) => {
+      const releases = all.filter((r) => !r.draft && !r.prerelease);
+      const rel = releases[0];
+      if (!rel) return;
       const asset = (rel.assets || []).find((a) => a.name.toLowerCase().endsWith("-windows.zip"));
-      if (!asset) return; // fica o link da página de releases
-      dlBtn.href = asset.browser_download_url;
-      if (info) {
-        const mb = (asset.size / 1048576).toFixed(1);
-        info.innerHTML =
-          `<span data-l="pt">Versão ${rel.tag_name} · ${mb} MB · Windows</span>` +
-          `<span data-l="en">Version ${rel.tag_name} · ${mb} MB · Windows</span>`;
+      if (asset) {
+        dlBtn.href = asset.browser_download_url;
+        if (info) {
+          const mb = (asset.size / 1048576).toFixed(1);
+          info.innerHTML =
+            `<span data-l="pt">Versão ${esc(rel.tag_name)} · ${mb} MB · Windows</span>` +
+            `<span data-l="en">Version ${esc(rel.tag_name)} · ${mb} MB · Windows</span>`;
+        }
+      }
+      if (list) {
+        const day = (iso, lang) =>
+          new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" });
+        list.innerHTML = releases
+          .slice(0, 5)
+          .map(
+            (r, i) => `
+            <li>
+              <span class="rel-tag">${esc(r.tag_name)}</span>
+              ${i === 0 ? '<span class="tag live rel-new"><span data-l="pt">Mais nova</span><span data-l="en">Latest</span></span>' : ""}
+              <span class="rel-date">
+                <span data-l="pt">${day(r.published_at, "pt-BR")}</span><span data-l="en">${day(r.published_at, "en-US")}</span>
+              </span>
+              <a href="${esc(r.html_url)}" rel="noopener">
+                <span data-l="pt">O que mudou →</span><span data-l="en">What changed →</span>
+              </a>
+            </li>`
+          )
+          .join("");
       }
     })
     .catch(() => {
-      /* API fora do ar ou limite atingido: o botão já aponta para os releases */
-    })
-    .finally(() => dlBtn.removeAttribute("aria-disabled"));
-  dlBtn.href = RELEASES;
+      /* API fora do ar ou limite atingido: o botão e a lista ficam com o link dos releases */
+    });
 }
 
 /* ---------- pixels coloridos subindo (só na área APSO) ---------- */
