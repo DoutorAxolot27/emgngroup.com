@@ -1,0 +1,8 @@
+# Anotações internas (domínio, contas) — não vão para o repositório público
+site-emgn.md
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+node_modules/
