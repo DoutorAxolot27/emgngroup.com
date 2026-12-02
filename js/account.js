@@ -229,13 +229,17 @@ async function loadMe(session) {
   const cols = await profileCols();
   const { data, error } = await sb.from("profiles").select(cols.list).eq("id", session.user.id).single();
   if (error) throw error;
-  me = { ...data, email: session.user.email };
+  me = { ...data, email: session.user.email, created_at: session.user.created_at };
   paintMe(cols.have);
 }
 
 function paintMe(have = {}) {
   $("#me-username").innerHTML = esc(me.username) + verifiedBadge(me);
-  $("#me-email").textContent = me.email;
+  paintEmail();
+  if (me.created_at) {
+    const d = (lang) => new Date(me.created_at).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+    $("#me-since").innerHTML = t(`Membro desde ${d("pt-BR")}`, `Member since ${d("en-US")}`);
+  }
   $("#me-avatar").innerHTML = avatarHtml(me, "big");
 
   // foto: só aparece quando o banco já tem o sistema de fotos
@@ -262,6 +266,26 @@ function paintMe(have = {}) {
     "info"
   );
 }
+
+/* e-mail escondido (botão de olho), para não aparecer em prints */
+let emailShown = false;
+function maskEmail(email) {
+  const [user, domain = ""] = String(email).split("@");
+  return `${user.slice(0, 2)}${"•".repeat(Math.max(3, Math.min(8, user.length - 2)))}@${domain}`;
+}
+function paintEmail() {
+  const el = $("#me-email");
+  const eye = $("#btn-email-eye");
+  if (!el || !me) return;
+  el.textContent = emailShown ? me.email : maskEmail(me.email);
+  el.dataset.hidden = String(!emailShown);
+  eye.setAttribute("aria-pressed", String(emailShown));
+  eye.title = emailShown ? "Hide / Esconder" : "Show / Mostrar";
+}
+$("#btn-email-eye")?.addEventListener("click", () => {
+  emailShown = !emailShown;
+  paintEmail();
+});
 
 /* enviar / remover foto */
 async function squareWebp(file, size = 256) {
@@ -357,6 +381,7 @@ $("#btn-logout")?.addEventListener("click", async (e) => {
   if (error) await sb.auth.signOut({ scope: "local" });
   b.disabled = false;
   me = null;
+  emailShown = false;
   show("login");
 });
 
@@ -536,6 +561,7 @@ async function render(event, session) {
   if (!session) {
     stopBeat();
     me = null;
+    emailShown = false;
     if (!document.querySelector("[data-view]:not([hidden])") || $("[data-view='account']:not([hidden])") || $("[data-view='loading']:not([hidden])"))
       show("login");
     return;

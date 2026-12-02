@@ -162,7 +162,7 @@
               <div>
                 <span class="eyebrow"><span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span></span>
                 <h1 id="me-username"></h1>
-                <p class="muted" id="me-email"></p>
+                <p class="muted" id="me-since"></p>
               </div>
               <button class="btn" id="btn-logout" type="button"><span data-l="pt">Sair</span><span data-l="en">Sign out</span></button>
             </div>
@@ -186,11 +186,38 @@
                 <span data-l="en">To get the ✓, link your original Minecraft account in Peppa Client.</span>
               </small>
             </form>
-            <p class="row-actions">
-              <button class="btn small ghost" id="btn-changepass" type="button">
-                <span data-l="pt">Trocar a senha</span><span data-l="en">Change password</span>
-              </button>
+          </section>
+
+          <section class="panel" id="personal">
+            <h2><span data-l="pt">Informações pessoais</span><span data-l="en">Personal information</span></h2>
+            <p class="muted small-text">
+              <span data-l="pt">Só você vê isto. Ninguém na sua lista de amigos vê o seu e-mail.</span>
+              <span data-l="en">Only you can see this. Nobody on your friends list sees your email.</span>
             </p>
+            <dl class="info-list">
+              <div>
+                <dt>E-mail</dt>
+                <dd>
+                  <span class="secret" id="me-email" data-hidden="true"></span>
+                  <button class="eye" id="btn-email-eye" type="button" aria-pressed="false" aria-label="Show email / Mostrar e-mail" title="Show / Mostrar">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="eye-open" d="M12 5C6.5 5 2.7 9.4 1.5 12c1.2 2.6 5 7 10.5 7s9.3-4.4 10.5-7C21.3 9.4 17.5 5 12 5zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" fill="currentColor"/><path class="eye-off" d="M3.3 2 2 3.3l3.1 3.1C3.4 7.8 2.2 9.6 1.5 12c1.2 2.6 5 7 10.5 7 2 0 3.8-.6 5.3-1.4l3.4 3.4 1.3-1.3L3.3 2zM12 16.5A4.5 4.5 0 0 1 7.5 12c0-.8.2-1.5.6-2.1l1.5 1.5a2.5 2.5 0 0 0 3 3l1.5 1.5c-.6.4-1.3.6-2.1.6zM12 5c-1.4 0-2.7.3-3.9.8l1.7 1.7c.7-.2 1.4-.3 2.2-.3a4.5 4.5 0 0 1 4.3 5.7l3 3c1.5-1.3 2.6-2.8 3.2-3.9C21.3 9.4 17.5 5 12 5z" fill="currentColor"/></svg>
+                  </button>
+                </dd>
+              </div>
+              <div>
+                <dt><span data-l="pt">Senha</span><span data-l="en">Password</span></dt>
+                <dd>
+                  <span class="secret">••••••••••</span>
+                  <button class="btn small" id="btn-changepass" type="button">
+                    <span data-l="pt">Trocar a senha</span><span data-l="en">Change password</span>
+                  </button>
+                </dd>
+                <small class="muted">
+                  <span data-l="pt">Por segurança, ninguém consegue ver a sua senha, nem a gente: ela fica guardada embaralhada. Para mudar, mandamos um link para o seu e-mail.</span>
+                  <span data-l="en">For your safety, nobody can see your password, not even us: it is stored scrambled. To change it, we send a link to your email.</span>
+                </small>
+              </div>
+            </dl>
             <div class="msg" id="changepass-msg" hidden></div>
           </section>
 

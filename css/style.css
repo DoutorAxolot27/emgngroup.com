@@ -713,6 +713,83 @@ html[data-theme="light"] .msg.ok {
   display: grid;
   gap: 1.2rem;
 }
+#personal h2 {
+  margin-bottom: 0.2rem;
+}
+.small-text {
+  font-size: 0.85rem;
+  margin: 0 0 1rem;
+}
+.info-list {
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.info-list > div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  gap: 0.3rem 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.info-list dt {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.info-list dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.info-list small {
+  grid-column: 2;
+  font-size: 0.8rem;
+}
+.secret {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.eye {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.eye:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.eye .eye-off,
+.eye[aria-pressed="true"] .eye-open {
+  display: none;
+}
+.eye[aria-pressed="true"] .eye-off {
+  display: inline;
+}
+#personal > .msg {
+  margin-top: 1rem;
+}
+@media (max-width: 640px) {
+  .info-list > div {
+    grid-template-columns: 1fr;
+  }
+  .info-list small {
+    grid-column: 1;
+  }
+}
 .me-head > .me-photo {
   flex: none;
 }
