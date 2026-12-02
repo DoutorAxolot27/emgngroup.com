@@ -86,7 +86,7 @@ html[data-theme="light"] body.apso {
 /* ---------- idioma ---------- */
 html[data-lang="pt"] [data-l="en"],
 html[data-lang="en"] [data-l="pt"],
-html:not([data-lang]) [data-l="en"] {
+html:not([data-lang]) [data-l="pt"] {
   display: none !important;
 }
 

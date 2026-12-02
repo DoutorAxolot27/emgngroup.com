@@ -24,7 +24,7 @@ const APP_NAMES = {
 };
 
 // Endereço base do site (funciona em emgngroup.com, no github.io e no localhost).
-const BASE = new URL("../", import.meta.url).href; // .../js/conta.js → raiz do site
+const BASE = new URL("../", import.meta.url).href; // .../js/account.js → raiz do site
 const url = (path) => new URL(path, BASE).href;
 
 /* ------------------------------------------------------------------ ajudantes */
@@ -130,7 +130,7 @@ $("#form-register")?.addEventListener("submit", async (e) => {
   const { data, error } = await sb.auth.signUp({
     email,
     password,
-    options: { data: { username }, emailRedirectTo: url("conta/confirmado/") },
+    options: { data: { username }, emailRedirectTo: url("account/confirmed/") },
   });
   busy(f, false);
   if (error) return msg(out, explain(error));
@@ -148,7 +148,7 @@ $("#form-forgot")?.addEventListener("submit", async (e) => {
   const f = e.currentTarget;
   const out = $(".msg", f);
   busy(f, true);
-  const { error } = await sb.auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: url("conta/nova-senha/") });
+  const { error } = await sb.auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: url("account/new-password/") });
   busy(f, false);
   if (error) return msg(out, explain(error));
   msg(
@@ -214,7 +214,7 @@ $("#btn-logout")?.addEventListener("click", async () => {
 $("#btn-changepass")?.addEventListener("click", async (e) => {
   const b = e.currentTarget;
   b.disabled = true;
-  const { error } = await sb.auth.resetPasswordForEmail(me.email, { redirectTo: url("conta/nova-senha/") });
+  const { error } = await sb.auth.resetPasswordForEmail(me.email, { redirectTo: url("account/new-password/") });
   b.disabled = false;
   msg(
     $("#changepass-msg"),
@@ -374,17 +374,17 @@ function stopBeat() {
 }
 
 /* ------------------------------------------------------------------ estado da página */
-const page = document.body.dataset.page; // "conta" | "confirmado" | "nova-senha"
+const page = document.body.dataset.page; // "account" | "confirmed" | "new-password"
 
 async function render(event, session) {
-  if (page === "nova-senha") {
+  if (page === "new-password") {
     // O link do e-mail chega com type=recovery e cria uma sessão temporária para trocar a senha.
     if (event === "PASSWORD_RECOVERY" || session) return $("[data-view='newpass-done']:not([hidden])") || show("newpass");
     return show("newpass-expired");
   }
-  if (page === "confirmado") return show(session ? "confirmed" : "confirmed-nosession");
+  if (page === "confirmed") return show(session ? "confirmed" : "confirmed-nosession");
 
-  // página /conta/
+  // página /account/
   if (!session) {
     stopBeat();
     me = null;
@@ -414,7 +414,7 @@ sb.auth.onAuthStateChange((event, session) => {
   // A renovação automática do login não muda nada na tela.
   if (event === "TOKEN_REFRESHED") return;
   // Já está mostrando a conta desta pessoa: não recarrega tudo de novo.
-  if (page === "conta" && session && me?.id === session.user.id && event !== "USER_UPDATED") return;
+  if (page === "account" && session && me?.id === session.user.id && event !== "USER_UPDATED") return;
   // O Supabase pede para não fazer outras chamadas dentro deste callback.
   setTimeout(() => render(event, session), 0);
 });
