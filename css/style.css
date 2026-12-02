@@ -425,6 +425,83 @@ html[data-theme="light"] .tag.live {
 .feature .pigs img:last-child {
   transform: translateY(24px);
 }
+.gallery {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+.shot {
+  display: grid;
+  gap: 0.5rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.shot img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1600 / 975;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.shot:hover img {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 30px -14px var(--accent);
+}
+.shot:hover {
+  color: var(--text);
+}
+@media (min-width: 820px) {
+  .shot.wide {
+    grid-column: 1 / -1;
+  }
+}
+.lightbox {
+  max-width: min(96vw, 1600px);
+  max-height: 96vh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+.lightbox img {
+  max-width: 100%;
+  max-height: 86vh;
+  border-radius: var(--radius);
+  margin: 0 auto;
+}
+.lb-caption {
+  text-align: center;
+  color: #eee;
+  margin: 0.6rem 0 0;
+}
+.lightbox .icon-btn {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+  font-size: 1.2rem;
+}
+.lb-close {
+  top: -0.6rem;
+  right: -0.6rem;
+}
+.lb-prev,
+.lb-next {
+  top: 45%;
+}
+.lb-prev {
+  left: 0.6rem;
+}
+.lb-next {
+  right: 0.6rem;
+}
 .releases {
   list-style: none;
   margin: 0;

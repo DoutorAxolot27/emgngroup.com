@@ -115,6 +115,37 @@ if (dlBtn) {
     });
 }
 
+/* ---------- galeria de prints com zoom ---------- */
+const gallery = document.querySelector("[data-gallery]");
+const lb = document.getElementById("lightbox");
+if (gallery && lb && lb.showModal) {
+  const shots = [...gallery.querySelectorAll("a")];
+  const img = lb.querySelector("img");
+  const cap = lb.querySelector(".lb-caption");
+  let i = 0;
+  const open = (n) => {
+    i = (n + shots.length) % shots.length;
+    img.src = shots[i].href;
+    img.alt = shots[i].querySelector("img").alt;
+    cap.innerHTML = shots[i].querySelector("span").innerHTML;
+    if (!lb.open) lb.showModal();
+  };
+  shots.forEach((a, n) =>
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      open(n);
+    })
+  );
+  lb.querySelector(".lb-prev").addEventListener("click", () => open(i - 1));
+  lb.querySelector(".lb-next").addEventListener("click", () => open(i + 1));
+  lb.querySelector(".lb-close").addEventListener("click", () => lb.close());
+  lb.addEventListener("click", (e) => e.target === lb && lb.close()); // clicar fora fecha
+  lb.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") open(i - 1);
+    if (e.key === "ArrowRight") open(i + 1);
+  });
+}
+
 /* ---------- pixels coloridos subindo (só na área APSO) ---------- */
 const canvas = document.getElementById("pixels");
 if (canvas && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
