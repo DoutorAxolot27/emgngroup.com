@@ -556,6 +556,253 @@ code {
   color: var(--muted);
 }
 
+/* ---------- conta APSO ---------- */
+[hidden] {
+  display: none !important;
+}
+.center {
+  text-align: center;
+}
+.account-wrap {
+  padding: 3rem 0 4rem;
+  display: grid;
+  gap: 1.2rem;
+}
+.panel {
+  padding: 2rem;
+  border-radius: calc(var(--radius) + 6px);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.panel.narrow {
+  width: min(100%, 440px);
+  margin-inline: auto;
+}
+.panel h1 {
+  font-size: 2rem;
+}
+.big-icon {
+  font-size: 3rem;
+  line-height: 1;
+  margin-bottom: 1rem;
+  color: var(--accent);
+}
+.form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+.form label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.form small {
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+.form input {
+  font: inherit;
+  font-weight: 400;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--text);
+}
+.form input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.form input:disabled,
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.form.inline {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+}
+.form.inline .msg {
+  grid-column: 1 / -1;
+}
+.btn.wide {
+  width: 100%;
+}
+.btn.small {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+}
+.btn.ghost {
+  border-color: transparent;
+  color: var(--muted);
+}
+.btn.ghost:hover {
+  color: var(--accent-2);
+  border-color: var(--accent-2);
+}
+.links {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.2rem 0 0;
+  font-size: 0.9rem;
+}
+.msg {
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border: 1px solid;
+}
+.msg.error {
+  color: #ff5c85;
+  border-color: color-mix(in srgb, #ff1654 50%, transparent);
+  background: color-mix(in srgb, #ff1654 10%, transparent);
+}
+.msg.ok {
+  color: #35e07a;
+  border-color: color-mix(in srgb, #35e07a 50%, transparent);
+  background: color-mix(in srgb, #35e07a 10%, transparent);
+}
+.msg.info {
+  color: var(--muted);
+  border-color: var(--line-strong);
+}
+html[data-theme="light"] .msg.error {
+  color: #c4003a;
+}
+html[data-theme="light"] .msg.ok {
+  color: #0f7a3a;
+}
+.me-head {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+}
+.me-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.me-head h1 {
+  margin: 0;
+}
+.me-head p {
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
+}
+.row-actions {
+  margin: 0.8rem 0 0;
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex: none;
+  image-rendering: pixelated;
+  background: var(--surface-2);
+}
+.avatar.letter {
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+  background: var(--accent);
+}
+.avatar.big {
+  width: 72px;
+  height: 72px;
+  font-size: 2rem;
+  border-radius: 16px;
+}
+.friends-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.friends-head h2 {
+  margin: 0;
+}
+.form.add {
+  margin: 0;
+  min-width: min(100%, 320px);
+}
+.count {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+#friends h3 {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin: 1.4rem 0 0.6rem;
+}
+.friend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.friend {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.friend .who {
+  flex: 1;
+  min-width: 0;
+}
+.friend .who small {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+}
+.friend .acts {
+  display: flex;
+  gap: 0.4rem;
+}
+.friend-list .empty {
+  padding: 1rem 0;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.6;
+}
+.dot.on {
+  background: #35e07a;
+  opacity: 1;
+  box-shadow: 0 0 8px #35e07a;
+}
+@media (max-width: 640px) {
+  .panel {
+    padding: 1.4rem;
+  }
+  .friend {
+    flex-wrap: wrap;
+  }
+  .friend .acts {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
 /* ---------- pixels subindo (área APSO) ---------- */
 #pixels {
   position: fixed;

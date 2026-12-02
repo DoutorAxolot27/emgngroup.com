@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR" data-lang="pt" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>E-mail confirmado · Conta APSO</title>
+    <meta name="theme-color" content="#27162a" />
+    <meta name="google" content="notranslate" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="../../assets/apso/peppa.png" />
+    <link rel="stylesheet" href="../../css/style.css" />
+    <script src="../../js/theme.js"></script>
+    <script src="../../js/main.js" defer></script>
+    <script src="../../js/conta.js" type="module"></script>
+  </head>
+  <body class="apso" data-page="confirmado">
+    <canvas id="pixels" aria-hidden="true"></canvas>
+    <header class="topbar">
+      <div class="wrap">
+        <a class="brand" href="../../apso/"><img src="../../assets/apso/peppa.png" alt="" />APSO Studio</a>
+        <nav class="nav">
+          <a href="../../apso/">Peppa Client</a>
+          <a href="../"><span data-l="pt">Conta</span><span data-l="en">Account</span></a>
+          <a href="../../">EMGN</a>
+        </nav>
+        <div class="tools">
+          <button class="icon-btn" id="lang-btn" type="button">EN</button>
+          <button class="icon-btn" id="theme-btn" type="button">☀</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap account-wrap">
+        <div class="msg error" id="link-error" hidden></div>
+
+        <section class="panel narrow" data-view="loading">
+          <p class="muted center"><span data-l="pt">Confirmando…</span><span data-l="en">Confirming…</span></p>
+        </section>
+
+        <section class="panel narrow center" data-view="confirmed" hidden>
+          <div class="big-icon">✓</div>
+          <h1><span data-l="pt">E-mail confirmado!</span><span data-l="en">Email confirmed!</span></h1>
+          <p class="muted">
+            <span data-l="pt">Sua Conta APSO está pronta. Agora você pode entrar no site e no Peppa Client.</span>
+            <span data-l="en">Your APSO Account is ready. You can now sign in on the site and in Peppa Client.</span>
+          </p>
+          <a class="btn primary" href="../"><span data-l="pt">Ir para minha conta</span><span data-l="en">Go to my account</span></a>
+        </section>
+
+        <section class="panel narrow center" data-view="confirmed-nosession" hidden>
+          <div class="big-icon">✉</div>
+          <h1><span data-l="pt">Quase lá</span><span data-l="en">Almost there</span></h1>
+          <p class="muted">
+            <span data-l="pt">Se você acabou de clicar no link do e-mail, a conta já está confirmada. É só entrar.</span>
+            <span data-l="en">If you just clicked the email link, your account is already confirmed. Just sign in.</span>
+          </p>
+          <a class="btn primary" href="../"><span data-l="pt">Entrar</span><span data-l="en">Sign in</span></a>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <span>APSO Studio · <a href="../../">EMGN</a></span>
+        <span>
+          <span data-l="pt">Não é afiliado à Mojang nem à Microsoft</span>
+          <span data-l="en">Not affiliated with Mojang or Microsoft</span>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

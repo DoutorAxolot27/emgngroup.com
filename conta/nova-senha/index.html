@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR" data-lang="pt" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nova senha · Conta APSO</title>
+    <meta name="theme-color" content="#27162a" />
+    <meta name="google" content="notranslate" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="../../assets/apso/peppa.png" />
+    <link rel="stylesheet" href="../../css/style.css" />
+    <script src="../../js/theme.js"></script>
+    <script src="../../js/main.js" defer></script>
+    <script src="../../js/conta.js" type="module"></script>
+  </head>
+  <body class="apso" data-page="nova-senha">
+    <canvas id="pixels" aria-hidden="true"></canvas>
+    <header class="topbar">
+      <div class="wrap">
+        <a class="brand" href="../../apso/"><img src="../../assets/apso/peppa.png" alt="" />APSO Studio</a>
+        <nav class="nav">
+          <a href="../../apso/">Peppa Client</a>
+          <a href="../"><span data-l="pt">Conta</span><span data-l="en">Account</span></a>
+          <a href="../../">EMGN</a>
+        </nav>
+        <div class="tools">
+          <button class="icon-btn" id="lang-btn" type="button">EN</button>
+          <button class="icon-btn" id="theme-btn" type="button">☀</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap account-wrap">
+        <div class="msg error" id="link-error" hidden></div>
+
+        <section class="panel narrow" data-view="loading">
+          <p class="muted center"><span data-l="pt">Carregando…</span><span data-l="en">Loading…</span></p>
+        </section>
+
+        <section class="panel narrow" data-view="newpass" hidden>
+          <span class="eyebrow">Conta APSO</span>
+          <h1><span data-l="pt">Nova senha</span><span data-l="en">New password</span></h1>
+          <form id="form-newpass" class="form">
+            <label>
+              <span><span data-l="pt">Senha nova (mínimo 8)</span><span data-l="en">New password (at least 8)</span></span>
+              <input name="password" type="password" autocomplete="new-password" minlength="8" required />
+            </label>
+            <label>
+              <span><span data-l="pt">Repita a senha</span><span data-l="en">Repeat password</span></span>
+              <input name="password2" type="password" autocomplete="new-password" minlength="8" required />
+            </label>
+            <div class="msg" hidden></div>
+            <button class="btn primary wide" type="submit"><span data-l="pt">Salvar senha</span><span data-l="en">Save password</span></button>
+          </form>
+        </section>
+
+        <section class="panel narrow center" data-view="newpass-done" hidden>
+          <div class="big-icon">✓</div>
+          <h1><span data-l="pt">Senha trocada!</span><span data-l="en">Password changed!</span></h1>
+          <p class="muted">
+            <span data-l="pt">Use a senha nova no site e no Peppa Client.</span>
+            <span data-l="en">Use the new password on the site and in Peppa Client.</span>
+          </p>
+          <a class="btn primary" href="../"><span data-l="pt">Ir para minha conta</span><span data-l="en">Go to my account</span></a>
+        </section>
+
+        <section class="panel narrow center" data-view="newpass-expired" hidden>
+          <div class="big-icon">⌛</div>
+          <h1><span data-l="pt">Link expirado</span><span data-l="en">Link expired</span></h1>
+          <p class="muted">
+            <span data-l="pt">Esse link para trocar a senha não funciona mais. Peça um novo na página da conta.</span>
+            <span data-l="en">This password link no longer works. Request a new one on the account page.</span>
+          </p>
+          <a class="btn primary" href="../"><span data-l="pt">Ir para a conta</span><span data-l="en">Go to account</span></a>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <span>APSO Studio · <a href="../../">EMGN</a></span>
+        <span>
+          <span data-l="pt">Não é afiliado à Mojang nem à Microsoft</span>
+          <span data-l="en">Not affiliated with Mojang or Microsoft</span>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>
