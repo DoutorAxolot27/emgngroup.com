@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /account/confirmed/
+Disallow: /account/new-password/
+
+Sitemap: https://emgngroup.com/sitemap.xml
