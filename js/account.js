@@ -176,25 +176,165 @@ $("#form-newpass")?.addEventListener("submit", async (e) => {
   show("newpass-done");
 });
 
+/* ------------------------------------------------------------------ colunas que o banco já tem */
+// As colunas novas (vínculo com o Minecraft e foto) só existem depois de rodar o SQL delas.
+// Enquanto não existirem, o site continua funcionando sem essas partes.
+const EXTRA = {
+  mc: "mc_uuid,mc_verified,renamed_from", // 002_minecraft_link.sql (repositório do Peppa Client)
+  avatar: "avatar_path", // supabase/003_avatars.sql (este repositório)
+};
+let colsPromise = null;
+function profileCols() {
+  colsPromise ??= (async () => {
+    const have = {};
+    for (const [k, cols] of Object.entries(EXTRA)) {
+      const { error } = await sb.from("profiles").select(cols).limit(1);
+      have[k] = !error;
+    }
+    const list = ["id", "username", "mc_name"];
+    if (have.mc) list.push(EXTRA.mc);
+    if (have.avatar) list.push(EXTRA.avatar);
+    return { have, list: list.join(",") };
+  })();
+  return colsPromise;
+}
+
+/* ------------------------------------------------------------------ fotos */
+const AVATAR_BASE = `${SUPABASE_URL}/storage/v1/object/public/avatars/`;
+
+/** Foto da pessoa: a enviada, senão a cabeça da skin do Minecraft, senão nada (mostra a inicial). */
+function avatarSrc(p, size = 64) {
+  if (p.avatar_path) return AVATAR_BASE + p.avatar_path.split("/").map(encodeURIComponent).join("/");
+  if (p.mc_uuid) return `https://mc-heads.net/avatar/${encodeURIComponent(p.mc_uuid)}/${size}`;
+  if (p.mc_name) return `https://mc-heads.net/avatar/${encodeURIComponent(p.mc_name)}/${size}`;
+  return null;
+}
+function avatarHtml(p, extra = "") {
+  const src = avatarSrc(p, extra.includes("big") ? 128 : 64);
+  const pixel = p.avatar_path ? "" : " pixel";
+  return src
+    ? `<img class="avatar${pixel} ${extra}" src="${esc(src)}" alt="" loading="lazy" />`
+    : `<span class="avatar letter ${extra}">${esc(p.username.slice(0, 1).toUpperCase())}</span>`;
+}
+const verifiedBadge = (p) =>
+  p.mc_verified
+    ? ` <span class="verified" title="Minecraft verificado / Verified Minecraft account">✓</span>`
+    : "";
+
 /* ------------------------------------------------------------------ minha conta */
-let me = null; // { id, email, username, mc_name }
+let me = null; // { id, email, username, mc_name, mc_uuid?, mc_verified?, renamed_from?, avatar_path? }
 let beat = null;
 
 async function loadMe(session) {
-  const { data, error } = await sb.from("profiles").select("id,username,mc_name").eq("id", session.user.id).single();
+  const cols = await profileCols();
+  const { data, error } = await sb.from("profiles").select(cols.list).eq("id", session.user.id).single();
   if (error) throw error;
   me = { ...data, email: session.user.email };
-  $("#me-username").textContent = me.username;
-  $("#me-email").textContent = me.email;
-  $("#me-initial").textContent = me.username.slice(0, 1).toUpperCase();
-  const mc = $("#form-mc");
-  if (mc) mc.mc.value = me.mc_name || "";
+  paintMe(cols.have);
 }
+
+function paintMe(have = {}) {
+  $("#me-username").innerHTML = esc(me.username) + verifiedBadge(me);
+  $("#me-email").textContent = me.email;
+  $("#me-avatar").innerHTML = avatarHtml(me, "big");
+
+  // foto: só aparece quando o banco já tem o sistema de fotos
+  $("#photo-tools").hidden = !have.avatar;
+  $("#btn-photo-remove").hidden = !me.avatar_path;
+
+  // nick do Minecraft: travado quando vinculado (✓) pelo Peppa Client
+  const f = $("#form-mc");
+  f.mc.value = me.mc_name || "";
+  f.mc.readOnly = !!me.mc_verified;
+  $("button", f).hidden = !!me.mc_verified;
+  $("#mc-linked").hidden = !me.mc_verified;
+  $("#mc-unlinked").hidden = !!me.mc_verified || !have.mc;
+
+  // apelido trocado porque o dono verificado do nick vinculou a conta
+  msg(
+    $("#renamed-msg"),
+    me.renamed_from
+      ? t(
+          `Seu apelido era <strong>${esc(me.renamed_from)}</strong>. Ele mudou porque o dono verificado desse nick do Minecraft vinculou a conta dele.`,
+          `Your username was <strong>${esc(me.renamed_from)}</strong>. It changed because the verified owner of that Minecraft name linked their account.`
+        )
+      : "",
+    "info"
+  );
+}
+
+/* enviar / remover foto */
+async function squareWebp(file, size = 256) {
+  const img = await createImageBitmap(file);
+  const side = Math.min(img.width, img.height);
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d");
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+  img.close?.();
+  const blob = await new Promise((ok) => c.toBlob(ok, "image/webp", 0.9));
+  // navegador sem WebP: cai para PNG
+  if (blob && blob.type === "image/webp") return { blob, ext: "webp", type: "image/webp" };
+  return { blob: await new Promise((ok) => c.toBlob(ok, "image/png")), ext: "png", type: "image/png" };
+}
+
+function photoError(err) {
+  const m = String(err?.message || err || "").toLowerCase();
+  if (m.includes("bucket not found"))
+    return t("O sistema de fotos ainda não foi ligado no servidor.", "The photo system isn't set up on the server yet.");
+  if (m.includes("too large") || m.includes("size"))
+    return t("Imagem grande demais (máximo 1 MB).", "Image too large (max 1 MB).");
+  return explain(err);
+}
+
+$("#photo-input")?.addEventListener("change", async (e) => {
+  const input = e.currentTarget;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  const out = $("#photo-msg");
+  if (!file.type.startsWith("image/")) return msg(out, t("Escolha uma imagem.", "Pick an image."));
+  if (file.size > 15 * 1024 * 1024) return msg(out, t("Imagem grande demais.", "Image too large."));
+  msg(out, t("Enviando…", "Uploading…"), "info");
+  try {
+    const { blob, ext, type } = await squareWebp(file);
+    if (blob.size > 1024 * 1024) throw new Error("too large");
+    const path = `${me.id}/${Date.now()}.${ext}`;
+    const up = await sb.storage.from("avatars").upload(path, blob, { contentType: type, cacheControl: "31536000" });
+    if (up.error) throw up.error;
+    const old = me.avatar_path;
+    const { error } = await sb.from("profiles").update({ avatar_path: path }).eq("id", me.id);
+    if (error) {
+      await sb.storage.from("avatars").remove([path]);
+      throw error;
+    }
+    if (old) await sb.storage.from("avatars").remove([old]);
+    me.avatar_path = path;
+    paintMe((await profileCols()).have);
+    msg(out, t("✓ Foto trocada", "✓ Photo updated"), "ok");
+    setTimeout(() => (out.hidden = true), 2500);
+  } catch (err) {
+    msg(out, photoError(err));
+  }
+});
+
+$("#btn-photo-remove")?.addEventListener("click", async () => {
+  const out = $("#photo-msg");
+  const old = me.avatar_path;
+  const { error } = await sb.from("profiles").update({ avatar_path: null }).eq("id", me.id);
+  if (error) return msg(out, photoError(error));
+  if (old) await sb.storage.from("avatars").remove([old]);
+  me.avatar_path = null;
+  paintMe((await profileCols()).have);
+  msg(out, t("Foto removida. Agora aparece a cabeça da sua skin.", "Photo removed. Your skin head shows now."), "ok");
+});
 
 $("#form-mc")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.currentTarget;
   const out = $(".msg", f);
+  if (me.mc_verified) return;
   const v = f.mc.value.trim();
   if (v && !MC_RE.test(v)) return msg(out, t("Nick inválido: até 16 caracteres, letras, números e _", "Invalid name: up to 16 characters, letters, numbers and _"));
   busy(f, true);
@@ -202,6 +342,7 @@ $("#form-mc")?.addEventListener("submit", async (e) => {
   busy(f, false);
   if (error) return msg(out, explain(error));
   me.mc_name = v || null;
+  paintMe((await profileCols()).have);
   msg(out, t("✓ Salvo", "✓ Saved"), "ok");
   setTimeout(() => (out.hidden = true), 2500);
 });
@@ -224,7 +365,7 @@ $("#btn-changepass")?.addEventListener("click", async (e) => {
 });
 
 /* ------------------------------------------------------------------ amigos */
-const PEER = "id,username,mc_name,presence(app,status,last_seen)";
+const peerCols = async () => `${(await profileCols()).list},presence(app,status,last_seen)`;
 
 function presenceOf(peer) {
   const now = Date.now();
@@ -233,13 +374,6 @@ function presenceOf(peer) {
   // prefere um app de verdade a "Site"
   on.sort((a, b) => (a.app === APP) - (b.app === APP));
   return on[0];
-}
-
-function avatar(peer) {
-  // Cabeça da skin do Minecraft (se tiver nick), senão a inicial.
-  if (peer.mc_name)
-    return `<img class="avatar" src="https://mc-heads.net/avatar/${encodeURIComponent(peer.mc_name)}/64" alt="" loading="lazy" />`;
-  return `<span class="avatar letter">${esc(peer.username.slice(0, 1).toUpperCase())}</span>`;
 }
 
 function row(fr, peer, kind) {
@@ -257,13 +391,14 @@ function row(fr, peer, kind) {
         ? `<button class="btn small" data-remove="${fr.id}">${t("Cancelar", "Cancel")}</button>`
         : `<button class="btn small ghost" data-remove="${fr.id}" data-confirm="${esc(peer.username)}" title="Desfazer amizade / Unfriend">✕</button>`;
   return `<li class="friend">
-    ${avatar(peer)}
-    <div class="who"><strong>${esc(peer.username)}</strong>${peer.mc_name && peer.mc_name.toLowerCase() !== peer.username.toLowerCase() ? ` <span class="muted">(${esc(peer.mc_name)})</span>` : ""}<small>${sub}</small></div>
+    ${avatarHtml(peer)}
+    <div class="who"><strong>${esc(peer.username)}</strong>${verifiedBadge(peer)}${peer.mc_name && peer.mc_name.toLowerCase() !== peer.username.toLowerCase() ? ` <span class="muted">(${esc(peer.mc_name)})</span>` : ""}<small>${sub}</small></div>
     <div class="acts">${actions}</div>
   </li>`;
 }
 
 async function loadFriends() {
+  const PEER = await peerCols();
   const { data, error } = await sb
     .from("friend_requests")
     .select(

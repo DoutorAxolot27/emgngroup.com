@@ -147,7 +147,18 @@
         <div data-view="account" hidden>
           <section class="panel me">
             <div class="me-head">
-              <span class="avatar letter big" id="me-initial"></span>
+              <div class="me-photo">
+                <div id="me-avatar"></div>
+                <div class="photo-tools" id="photo-tools" hidden>
+                  <label class="btn small" title="PNG, JPEG, WebP…">
+                    <input id="photo-input" type="file" accept="image/*" hidden />
+                    <span data-l="pt">Trocar foto</span><span data-l="en">Change photo</span>
+                  </label>
+                  <button class="btn small ghost" id="btn-photo-remove" type="button" hidden>
+                    <span data-l="pt">Remover</span><span data-l="en">Remove</span>
+                  </button>
+                </div>
+              </div>
               <div>
                 <span class="eyebrow"><span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span></span>
                 <h1 id="me-username"></h1>
@@ -155,6 +166,8 @@
               </div>
               <button class="btn" id="btn-logout" type="button"><span data-l="pt">Sair</span><span data-l="en">Sign out</span></button>
             </div>
+            <div class="msg" id="photo-msg" hidden></div>
+            <div class="msg" id="renamed-msg" hidden></div>
 
             <form id="form-mc" class="form inline">
               <label>
@@ -163,6 +176,15 @@
               </label>
               <button class="btn" type="submit"><span data-l="pt">Salvar</span><span data-l="en">Save</span></button>
               <div class="msg" hidden></div>
+              <small class="muted mc-note" id="mc-linked" hidden>
+                <span class="verified">✓</span>
+                <span data-l="pt">Vinculado à sua conta original do Minecraft pelo Peppa Client.</span>
+                <span data-l="en">Linked to your original Minecraft account through Peppa Client.</span>
+              </small>
+              <small class="muted mc-note" id="mc-unlinked" hidden>
+                <span data-l="pt">Para ganhar o ✓, vincule sua conta original do Minecraft no Peppa Client.</span>
+                <span data-l="en">To get the ✓, link your original Minecraft account in Peppa Client.</span>
+              </small>
             </form>
             <p class="row-actions">
               <button class="btn small ghost" id="btn-changepass" type="button">
@@ -176,7 +198,7 @@
             <div class="friends-head">
               <h2><span data-l="pt">Amigos</span><span data-l="en">Friends</span> <span class="count" id="count-friends"></span></h2>
               <form id="form-add" class="form inline add">
-                <input name="username" maxlength="16" placeholder="Apelido / Username" aria-label="Apelido do amigo" required />
+                <input name="username" maxlength="16" placeholder="Username" aria-label="Friend's username" required />
                 <button class="btn primary" type="submit"><span data-l="pt">Adicionar</span><span data-l="en">Add</span></button>
                 <div class="msg" hidden></div>
               </form>

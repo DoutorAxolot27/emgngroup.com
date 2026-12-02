@@ -703,8 +703,58 @@ html[data-theme="light"] .msg.ok {
   height: 44px;
   border-radius: 10px;
   flex: none;
-  image-rendering: pixelated;
+  object-fit: cover;
   background: var(--surface-2);
+}
+.avatar.pixel {
+  image-rendering: pixelated;
+}
+[data-view="account"] {
+  display: grid;
+  gap: 1.2rem;
+}
+.me-head > .me-photo {
+  flex: none;
+}
+.me-photo {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+.photo-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+.photo-tools .btn {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+}
+.panel.me > .msg {
+  margin-top: 1rem;
+}
+.mc-note {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.verified {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  background: #35e07a;
+  color: #04220f;
+  font-size: 0.65em;
+  font-weight: 900;
+  vertical-align: middle;
+  flex: none;
+}
+.friend .who .verified {
+  font-size: 0.75rem;
 }
 .avatar.letter {
   display: grid;
