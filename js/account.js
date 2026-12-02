@@ -347,9 +347,17 @@ $("#form-mc")?.addEventListener("submit", async (e) => {
   setTimeout(() => (out.hidden = true), 2500);
 });
 
-$("#btn-logout")?.addEventListener("click", async () => {
+$("#btn-logout")?.addEventListener("click", async (e) => {
+  const b = e.currentTarget; // (depois de um await, e.currentTarget vira null)
+  b.disabled = true;
+  stopBeat();
   await heartbeat("offline");
-  await sb.auth.signOut();
+  const { error } = await sb.auth.signOut();
+  // Se o servidor não responder, sai pelo menos neste navegador.
+  if (error) await sb.auth.signOut({ scope: "local" });
+  b.disabled = false;
+  me = null;
+  show("login");
 });
 
 $("#btn-changepass")?.addEventListener("click", async (e) => {
@@ -493,7 +501,12 @@ $("#form-add")?.addEventListener("submit", async (e) => {
 /* ------------------------------------------------------------------ online no site */
 async function heartbeat(status) {
   if (!me) return;
-  await sb.rpc("heartbeat", { app_name: APP, new_status: status }).catch(() => {});
+  // (a consulta do Supabase só roda com await e não tem .catch: por isso o try)
+  try {
+    await sb.rpc("heartbeat", { app_name: APP, new_status: status });
+  } catch {
+    /* sem internet: o status some sozinho em 150 s */
+  }
 }
 function startBeat() {
   stopBeat();
