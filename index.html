@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>EMGN · EmpresasMultiGotaNexos</title>
     <meta name="description" content="The group behind APSO Studio, EMGN Studio, GotaNexa Studios, Vrunm, GotaNewZ, Mercado Noite and Pura Prime." />
-    <meta name="theme-color" content="#07090b" />
+    <meta name="theme-color" content="#1b1b1b" />
     <meta name="google" content="notranslate" />
     <link rel="canonical" href="https://emgngroup.com/" />
     <meta property="og:type" content="website" />
@@ -19,203 +19,257 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="assets/emgn/emgn-logo-cinza.png" />
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/home.css" />
     <script src="js/theme.js"></script>
     <script src="js/main.js" defer></script>
+    <script src="js/home.js" defer></script>
   </head>
-  <body>
-    <header class="topbar">
-      <div class="wrap">
-        <a class="brand" href="./">
-          <img src="assets/emgn/emgn-logo-cinza.png" alt="" />
-          EMGN
+  <body class="home">
+    <header class="hd">
+      <div class="hd-in">
+        <a class="hd-brand" href="./">
+          <img src="assets/emgn/emgn-logo-cinza.png" alt="" width="28" height="28" />
+          <span>EMGN</span>
         </a>
-        <nav class="nav">
+        <nav class="hd-nav">
           <a href="#marcas"><span data-l="pt">Marcas</span><span data-l="en">Brands</span></a>
-          <a href="#grupo"><span data-l="pt">O grupo</span><span data-l="en">The group</span></a>
           <a href="apso/">APSO Studio</a>
-          <a href="account/"><span data-l="pt">Conta</span><span data-l="en">Account</span></a>
+          <a href="apso/#peppa">Peppa Client</a>
         </nav>
-        <div class="tools">
-          <button class="icon-btn" id="lang-btn" type="button">EN</button>
-          <button class="icon-btn" id="theme-btn" type="button">☀</button>
+        <div class="hd-tools">
+          <button class="hd-btn" id="lang-btn" type="button">EN</button>
+          <button class="hd-btn" id="theme-btn" type="button">☀</button>
+          <a class="hd-account" href="account/">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+            <span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span>
+          </a>
         </div>
       </div>
     </header>
 
     <main>
-      <section class="hero">
-        <div class="wrap">
-          <img class="hero-logo" src="assets/emgn/emgn-logo-cinza.png" alt="EMGN logo" />
-          <h1 class="name">
-            <span>Empresas</span><span class="grad">Multi</span><span>Gota</span><span class="grad">Nexos</span>
-          </h1>
-          <p class="lead">
-            <span data-l="pt">
-              O EMGN é um grupo de empresas. Cada marca cuida da sua área, de jogos e apps a carros, notícias, comida e
-              roupas.
-            </span>
-            <span data-l="en">
-              EMGN is a group of companies. Each brand runs its own field, from games and apps to cars, news, food and
-              clothing.
-            </span>
-          </p>
-          <div class="actions">
-            <a class="btn primary" href="#marcas">
-              <span data-l="pt">Conhecer as marcas</span><span data-l="en">Meet the brands</span>
-            </a>
-            <a class="btn" href="apso/"><span data-l="pt">Baixar o Peppa Client</span><span data-l="en">Get Peppa Client</span></a>
-          </div>
-        </div>
-      </section>
-
-      <section id="marcas">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="eyebrow"><span data-l="pt">As marcas</span><span data-l="en">The brands</span></span>
-            <h2><span data-l="pt">Uma família de empresas</span><span data-l="en">A family of companies</span></h2>
-          </div>
-
-          <div class="grid">
-            <a class="card" href="apso/" style="--card-color: #7f47ff">
-              <span class="tag live"><span data-l="pt">Ativo</span><span data-l="en">Live</span></span>
-              <span class="badge-icon"><img src="assets/apso/peppa.png" alt="" /></span>
-              <span class="area"><span data-l="pt">Jogos</span><span data-l="en">Games</span></span>
-              <h3>APSO Studio</h3>
+      <!-- destaque com 2 slides, estilo vitrine -->
+      <section class="slides" aria-roledescription="carousel" aria-label="EMGN">
+        <div class="slide is-on" data-slide>
+          <div class="slide-in">
+            <div class="slide-text">
+              <h1>EmpresasMultiGotaNexos</h1>
               <p>
-                <span data-l="pt">Jogos, mods e apps para jogadores: Peppa Client, APSO Connect e Concord.</span>
-                <span data-l="en">Games, mods and apps for players: Peppa Client, APSO Connect and Concord.</span>
-              </p>
-              <span class="more"><span data-l="pt">Ver a APSO Studio →</span><span data-l="en">See APSO Studio →</span></span>
-            </a>
-
-            <div class="card" style="--card-color: #00b6ff">
-              <span class="tag"><span data-l="pt">Em breve</span><span data-l="en">Soon</span></span>
-              <span class="badge-icon">ES</span>
-              <span class="area"><span data-l="pt">Criação</span><span data-l="en">Creative</span></span>
-              <h3>EMGN Studio</h3>
-              <p>
-                <span data-l="pt">Tudo o que não é jogo: NewZ Editor, Gota System e o Concord.</span>
-                <span data-l="en">Everything that isn't a game: NewZ Editor, Gota System and Concord.</span>
-              </p>
-            </div>
-
-            <div class="card" style="--card-color: #00c2a8">
-              <span class="tag"><span data-l="pt">Em breve</span><span data-l="en">Soon</span></span>
-              <span class="badge-icon">GX</span>
-              <span class="area">Roblox</span>
-              <h3>GotaNexa Studios</h3>
-              <p>
-                <span data-l="pt">O estúdio de jogos de Roblox do grupo.</span>
-                <span data-l="en">The group's Roblox game studio.</span>
-              </p>
-            </div>
-
-            <div class="card" style="--card-color: #ff5a1f">
-              <span class="tag"><span data-l="pt">Em breve</span><span data-l="en">Soon</span></span>
-              <span class="badge-icon">V</span>
-              <span class="area"><span data-l="pt">Carros</span><span data-l="en">Cars</span></span>
-              <h3>Vrunm</h3>
-              <p>
-                <span data-l="pt">A divisão de carros do grupo.</span>
-                <span data-l="en">The group's car division.</span>
-              </p>
-            </div>
-
-            <div class="card" style="--card-color: #e6a700">
-              <span class="tag"><span data-l="pt">Em breve</span><span data-l="en">Soon</span></span>
-              <span class="badge-icon">GN</span>
-              <span class="area"><span data-l="pt">Notícias</span><span data-l="en">News</span></span>
-              <h3>GotaNewZ</h3>
-              <p>
-                <span data-l="pt">Notícias do grupo e do mundo, feitas com o NewZ Editor.</span>
-                <span data-l="en">News from the group and the world, made with NewZ Editor.</span>
-              </p>
-            </div>
-
-            <div class="card" style="--card-color: #5b4bff">
-              <span class="tag"><span data-l="pt">Em breve</span><span data-l="en">Soon</span></span>
-              <span class="badge-icon">MN</span>
-              <span class="area"><span data-l="pt">Comida e mercado</span><span data-l="en">Food &amp; market</span></span>
-              <h3>Mercado Noite</h3>
-              <p>
-                <span data-l="pt">A divisão de comida e mercado do grupo.</span>
-                <span data-l="en">The group's food and market division.</span>
-              </p>
-            </div>
-
-            <div class="card" style="--card-color: #d63384">
-              <span class="tag"><span data-l="pt">Em breve</span><span data-l="en">Soon</span></span>
-              <span class="badge-icon">PP</span>
-              <span class="area"><span data-l="pt">Roupas</span><span data-l="en">Clothing</span></span>
-              <h3>Pura Prime</h3>
-              <p>
-                <span data-l="pt">A loja de roupas do grupo.</span>
-                <span data-l="en">The group's clothing store.</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="grupo">
-        <div class="wrap">
-          <div class="feature">
-            <div>
-              <span class="eyebrow"><span data-l="pt">O grupo</span><span data-l="en">The group</span></span>
-              <h2><span data-l="pt">De onde vem o nome</span><span data-l="en">Where the name comes from</span></h2>
-              <ul class="name-parts">
-                <li>
-                  <strong>Empresas</strong>
-                  <span data-l="pt">um grupo de empresas.</span>
-                  <span data-l="en">"companies": a group of companies.</span>
-                </li>
-                <li>
-                  <strong>Multi</strong>
-                  <span data-l="pt">muitas, de várias áreas, como as empresas do Tio Patinhas.</span>
-                  <span data-l="en">many, in many fields, like Scrooge McDuck's companies.</span>
-                </li>
-                <li>
-                  <strong>Gota</strong>
-                  <span data-l="pt">
-                    tudo começou como <strong>EMG</strong>, EmpresasGotinha. O nome cresceu e ganhou mais sentido.
-                  </span>
-                  <span data-l="en">
-                    "drop": it all started as <strong>EMG</strong>, EmpresasGotinha ("Little Drop Companies"). The name
-                    grew and gained more meaning.
-                  </span>
-                </li>
-                <li>
-                  <strong>Nexos</strong>
-                  <span data-l="pt">vem da <strong>GotaNexa Studios</strong>, o estúdio de Roblox do grupo.</span>
-                  <span data-l="en">comes from <strong>GotaNexa Studios</strong>, the group's Roblox studio.</span>
-                </li>
-              </ul>
-              <p class="muted">
                 <span data-l="pt">
-                  Os apps de jogos usam a <strong>Conta APSO</strong>: a mesma conta e os mesmos amigos no Peppa Client,
-                  no APSO Connect e, se você quiser, no Concord.
+                  O EMGN é um grupo de empresas. Cada marca cuida da sua área, de jogos e apps a carros, notícias, comida
+                  e roupas.
                 </span>
                 <span data-l="en">
-                  The gaming apps use the <strong>APSO Account</strong>: the same account and friends in Peppa Client,
-                  APSO Connect and, if you want, Concord.
+                  EMGN is a group of companies. Each brand runs its own field, from games and apps to cars, news, food
+                  and clothing.
                 </span>
               </p>
+              <a class="b b-solid" href="#marcas"><span data-l="pt">Conhecer as marcas</span><span data-l="en">Meet the brands</span></a>
             </div>
-            <img src="assets/emgn/emgn-aneis.png" alt="" style="max-width: 280px; margin: 0 auto" />
+            <div class="slide-art slide-art-logo">
+              <img src="assets/emgn/emgn-logo-cinza.png" alt="EMGN logo" />
+            </div>
+          </div>
+        </div>
+
+        <div class="slide slide-peppa" data-slide hidden>
+          <div class="slide-in">
+            <div class="slide-text">
+              <h2>Peppa Client</h2>
+              <p>
+                <span data-l="pt">Um launcher de Minecraft feito pela APSO Studio, com tudo num lugar só.</span>
+                <span data-l="en">A Minecraft launcher made by APSO Studio, with everything in one place.</span>
+              </p>
+              <a class="b b-solid" href="apso/#peppa"><span data-l="pt">Baixar o Peppa Client</span><span data-l="en">Get Peppa Client</span></a>
+            </div>
+            <div class="slide-art">
+              <img src="assets/apso/prints/inicio.jpg" alt="Peppa Client" width="1600" height="975" />
+            </div>
+          </div>
+        </div>
+
+        <div class="slides-bar">
+          <button class="round" type="button" data-prev aria-label="Previous / Anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <div class="dots">
+            <span class="dot-line is-on"></span><span class="dot-line"></span>
+            <button class="round small" type="button" data-pause aria-label="Pause / Pausar">
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
+            </button>
+          </div>
+          <button class="round" type="button" data-next aria-label="Next / Próximo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- atalhos -->
+      <nav class="quick">
+        <a href="#marcas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></svg>
+          <span data-l="pt">Ver as marcas</span><span data-l="en">See the brands</span>
+        </a>
+        <a href="apso/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a3 3 0 0 1 3 3v3a3 3 0 0 1-5.2 2L14 15h-4l-1.8 2A3 3 0 0 1 3 15v-3a3 3 0 0 1 3-3z" /><path d="M7 12h3M8.5 10.5v3" /></svg>
+          APSO Studio
+        </a>
+        <a href="apso/#peppa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></svg>
+          <span data-l="pt">Baixar o Peppa Client</span><span data-l="en">Get Peppa Client</span>
+        </a>
+        <a href="account/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+          <span data-l="pt">Entrar na Conta APSO</span><span data-l="en">Sign in to APSO Account</span>
+        </a>
+      </nav>
+
+      <!-- marcas -->
+      <section class="block" id="marcas">
+        <div class="in">
+          <h2 class="block-title"><span data-l="pt">Uma família de empresas</span><span data-l="en">A family of companies</span></h2>
+
+          <div class="brands">
+            <a class="brand-card is-live" href="apso/" style="--c: #7f47ff">
+              <div class="brand-pic"><img src="assets/apso/peppa.png" alt="" /></div>
+              <div class="brand-body">
+                <small><span data-l="pt">Jogos</span><span data-l="en">Games</span></small>
+                <h3>APSO Studio</h3>
+                <p>
+                  <span data-l="pt">Jogos, mods e apps para jogadores: Peppa Client, APSO Connect e Concord.</span>
+                  <span data-l="en">Games, mods and apps for players: Peppa Client, APSO Connect and Concord.</span>
+                </p>
+                <span class="go"><span data-l="pt">Ver a APSO Studio</span><span data-l="en">See APSO Studio</span> ›</span>
+              </div>
+            </a>
+
+            <div class="brand-card" style="--c: #00b6ff">
+              <div class="brand-body">
+                <small><span data-l="pt">Criação</span><span data-l="en">Creative</span></small>
+                <h3>EMGN Studio</h3>
+                <p>
+                  <span data-l="pt">Tudo o que não é jogo: NewZ Editor, Gota System e o Concord.</span>
+                  <span data-l="en">Everything that isn't a game: NewZ Editor, Gota System and Concord.</span>
+                </p>
+                <span class="soon"><span data-l="pt">Em breve</span><span data-l="en">Coming soon</span></span>
+              </div>
+            </div>
+
+            <div class="brand-card" style="--c: #00c2a8">
+              <div class="brand-body">
+                <small>Roblox</small>
+                <h3>GotaNexa Studios</h3>
+                <p>
+                  <span data-l="pt">O estúdio de jogos de Roblox do grupo.</span>
+                  <span data-l="en">The group's Roblox game studio.</span>
+                </p>
+                <span class="soon"><span data-l="pt">Em breve</span><span data-l="en">Coming soon</span></span>
+              </div>
+            </div>
+
+            <div class="brand-card" style="--c: #ff5a1f">
+              <div class="brand-body">
+                <small><span data-l="pt">Carros</span><span data-l="en">Cars</span></small>
+                <h3>Vrunm</h3>
+                <p>
+                  <span data-l="pt">A divisão de carros do grupo.</span>
+                  <span data-l="en">The group's car division.</span>
+                </p>
+                <span class="soon"><span data-l="pt">Em breve</span><span data-l="en">Coming soon</span></span>
+              </div>
+            </div>
+
+            <div class="brand-card" style="--c: #e6a700">
+              <div class="brand-body">
+                <small><span data-l="pt">Notícias</span><span data-l="en">News</span></small>
+                <h3>GotaNewZ</h3>
+                <p>
+                  <span data-l="pt">Notícias do grupo e do mundo, feitas com o NewZ Editor.</span>
+                  <span data-l="en">News from the group and the world, made with NewZ Editor.</span>
+                </p>
+                <span class="soon"><span data-l="pt">Em breve</span><span data-l="en">Coming soon</span></span>
+              </div>
+            </div>
+
+            <div class="brand-card" style="--c: #5b4bff">
+              <div class="brand-body">
+                <small><span data-l="pt">Comida e mercado</span><span data-l="en">Food &amp; market</span></small>
+                <h3>Mercado Noite</h3>
+                <p>
+                  <span data-l="pt">A divisão de comida e mercado do grupo.</span>
+                  <span data-l="en">The group's food and market division.</span>
+                </p>
+                <span class="soon"><span data-l="pt">Em breve</span><span data-l="en">Coming soon</span></span>
+              </div>
+            </div>
+
+            <div class="brand-card" style="--c: #d63384">
+              <div class="brand-body">
+                <small><span data-l="pt">Roupas</span><span data-l="en">Clothing</span></small>
+                <h3>Pura Prime</h3>
+                <p>
+                  <span data-l="pt">A loja de roupas do grupo.</span>
+                  <span data-l="en">The group's clothing store.</span>
+                </p>
+                <span class="soon"><span data-l="pt">Em breve</span><span data-l="en">Coming soon</span></span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
+
+      <!-- destaque Peppa Client -->
+      <section class="block">
+        <div class="in">
+          <div class="spot">
+            <img src="assets/apso/prints/modpacks.jpg" alt="Peppa Client, George Mode" width="1600" height="975" loading="lazy" />
+            <div class="spot-text">
+              <h2>Peppa Client</h2>
+              <p>
+                <span data-l="pt"><strong>Modo Peppa</strong> para PvP e servidores, <strong>Modo George</strong> para mods e modpacks.</span>
+                <span data-l="en"><strong>Peppa Mode</strong> for PvP and servers, <strong>George Mode</strong> for mods and modpacks.</span>
+              </p>
+              <p>
+                <span data-l="pt">Amigos e servidores favoritos com a Conta APSO.</span>
+                <span data-l="en">Friends and favorite servers with the APSO Account.</span>
+              </p>
+              <a class="b b-solid" href="apso/#peppa"><span data-l="pt">Baixar o Peppa Client</span><span data-l="en">Get Peppa Client</span></a>
+              <a class="b b-line" href="apso/#prints"><span data-l="pt">Ver os prints</span><span data-l="en">See screenshots</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
 
-    <footer class="footer">
-      <div class="wrap">
-        <span>© <span data-year>2026</span> EMGN · EmpresasMultiGotaNexos</span>
-        <span>
-          <a href="privacy/"><span data-l="pt">Privacidade</span><span data-l="en">Privacy</span></a> ·
-          <a href="https://github.com/DoutorAxolot27" rel="noopener">GitHub</a> ·
-          <span data-l="pt">Não é afiliado à Mojang nem à Microsoft</span>
-          <span data-l="en">Not affiliated with Mojang or Microsoft</span>
-        </span>
+    <footer class="ft">
+      <div class="in">
+        <div class="ft-cols">
+          <div>
+            <h4>EMGN</h4>
+            <a href="#marcas"><span data-l="pt">Marcas</span><span data-l="en">Brands</span></a>
+          </div>
+          <div>
+            <h4>APSO Studio</h4>
+            <a href="apso/"><span data-l="pt">Início</span><span data-l="en">Home</span></a>
+            <a href="apso/#peppa">Peppa Client</a>
+            <a href="apso/#prints"><span data-l="pt">Prints</span><span data-l="en">Screenshots</span></a>
+          </div>
+          <div>
+            <h4><span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span></h4>
+            <a href="account/"><span data-l="pt">Entrar</span><span data-l="en">Sign in</span></a>
+            <a href="privacy/"><span data-l="pt">Privacidade</span><span data-l="en">Privacy</span></a>
+          </div>
+          <div>
+            <h4><span data-l="pt">Mais</span><span data-l="en">More</span></h4>
+            <a href="https://github.com/DoutorAxolot27" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="ft-bottom">
+          <span>© <span data-year>2026</span> EMGN · EmpresasMultiGotaNexos</span>
+          <span><span data-l="pt">Não é afiliado à Mojang nem à Microsoft</span><span data-l="en">Not affiliated with Mojang or Microsoft</span></span>
+        </div>
       </div>
     </footer>
   </body>

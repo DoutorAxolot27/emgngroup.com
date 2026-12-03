@@ -1,0 +1,514 @@
+/* EMGN — visual novo (página inicial)
+   Ideia: limpo e "de empresa": fundo liso, cantos pouco arredondados, sem brilho nem degradê.
+   As cores das marcas aparecem só em detalhes (a faixinha em cima de cada cartão). */
+
+body.home {
+  --max: 1400px;
+  --r: 8px;
+  line-height: 1.5;
+}
+html[data-theme="light"] body.home {
+  --bg: #ffffff;
+  --bg-soft: #f2f2f2;
+  --surface: #ffffff;
+  --line: #e1e1e1;
+  --text: #1b1b1b;
+  --muted: #555;
+  --link: #0067a8;
+  --solid-bg: #1b1b1b;
+  --solid-text: #fff;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+html[data-theme="dark"] body.home,
+:root body.home {
+  --bg: #121212;
+  --bg-soft: #1c1c1c;
+  --surface: #1f1f1f;
+  --line: #2e2e2e;
+  --text: #f2f2f2;
+  --muted: #a8a8a8;
+  --link: #4cc2ff;
+  --solid-bg: #f2f2f2;
+  --solid-text: #121212;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+body.home {
+  background: var(--bg);
+}
+.home .in,
+.home .hd-in {
+  width: min(100% - 3rem, var(--max));
+  margin-inline: auto;
+}
+.home svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- topo ---------- */
+.hd {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.hd-in {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  height: 56px;
+}
+.hd-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+.hd-nav {
+  display: flex;
+  gap: 1.6rem;
+  font-size: 0.9rem;
+}
+.hd-nav a,
+.hd-account {
+  color: var(--text);
+  text-decoration: none;
+}
+.hd-nav a:hover,
+.hd-account:hover {
+  text-decoration: underline;
+}
+.hd-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+.hd-btn {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 0;
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.hd-btn:hover {
+  background: var(--bg-soft);
+}
+.hd-account {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: 0.4rem;
+}
+.hd-account svg {
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+/* ---------- botões ---------- */
+.home .b {
+  display: inline-block;
+  padding: 0.7rem 1.2rem;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border: 2px solid transparent;
+  margin: 0.3rem 0.5rem 0 0;
+}
+.b-solid {
+  background: var(--solid-bg);
+  color: var(--solid-text);
+}
+.b-solid:hover {
+  opacity: 0.85;
+}
+.b-line {
+  color: var(--text);
+  border-color: currentColor !important;
+}
+.b-line:hover {
+  background: var(--bg-soft);
+}
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* ---------- destaque (slides) ---------- */
+.slide {
+  background: #1b1b1b;
+  color: #fff;
+}
+.slide-peppa {
+  background: #27162a;
+}
+.slide .b-solid {
+  background: #fff;
+  color: #1b1b1b;
+}
+.slide-in {
+  width: min(100% - 3rem, var(--max));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: center;
+  gap: 3rem;
+  min-height: 520px;
+  padding: 3rem 0;
+}
+.slide h1,
+.slide h2 {
+  font-size: clamp(1.9rem, 3.5vw, 3.1rem);
+  font-weight: 600;
+  margin: 0 0 1rem;
+  overflow-wrap: break-word;
+}
+.slide p {
+  font-size: 1.1rem;
+  max-width: 34rem;
+  margin: 0 0 1.6rem;
+  color: #e2e2e2;
+}
+.slide-art img {
+  width: 100%;
+  border-radius: var(--r);
+}
+.slide-art-logo img {
+  max-width: 340px;
+  margin: 0 auto;
+}
+.slide[hidden] {
+  display: none;
+}
+.slides-bar {
+  width: min(100% - 3rem, var(--max));
+  margin: 1.2rem auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dot-line {
+  width: 22px;
+  height: 2px;
+  background: var(--line);
+}
+.dot-line.is-on {
+  background: var(--text);
+}
+.round {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.round svg {
+  width: 20px;
+  height: 20px;
+}
+.round.small {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  margin-left: 0.4rem;
+}
+.round.small svg {
+  width: 16px;
+}
+.round:hover {
+  background: var(--bg-soft);
+}
+.i-play,
+.paused .i-pause {
+  display: none;
+}
+.paused .i-play {
+  display: block;
+}
+
+/* ---------- atalhos ---------- */
+.quick {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem 3.5rem;
+  padding: 2.5rem 1.5rem 1rem;
+}
+.quick a {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.quick svg {
+  width: 34px;
+  height: 34px;
+}
+.quick a:hover {
+  color: var(--link);
+}
+
+/* ---------- blocos ---------- */
+.block {
+  padding: 3.5rem 0 1rem;
+}
+.block-title {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 600;
+  margin: 0 0 1.5rem;
+}
+
+/* marcas */
+.brands {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.brand-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--c);
+  color: var(--text);
+  text-decoration: none;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+html[data-theme="dark"] .brand-card {
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+a.brand-card:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 10px 28px rgba(0, 0, 0, 0.16);
+}
+a.brand-card:hover h3 {
+  text-decoration: underline;
+}
+.brand-pic {
+  background: #27162a;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+.brand-pic img {
+  height: 110px;
+  image-rendering: pixelated;
+}
+.brand-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.2rem 1.4rem 1.4rem;
+}
+.brand-body small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.brand-body h3 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 0.2rem 0 0.4rem;
+}
+.brand-body p {
+  margin: 0 0 1.2rem;
+  color: var(--muted);
+  flex: 1;
+}
+.go {
+  color: var(--link);
+  font-weight: 600;
+}
+.soon {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* destaque com imagem */
+.spot {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  background: var(--bg-soft);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.spot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.spot-text {
+  padding: 2.5rem;
+}
+.spot-text h2 {
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 0 0 0.8rem;
+}
+.spot-text p {
+  margin: 0 0 1rem;
+}
+
+/* ---------- rodapé ---------- */
+.ft {
+  margin-top: 4rem;
+  background: var(--bg-soft);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.ft-cols {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  padding: 2.5rem 0 1.5rem;
+}
+.ft h4 {
+  font-size: 0.95rem;
+  color: var(--text);
+  font-weight: 600;
+  margin: 0 0 0.8rem;
+}
+.ft a {
+  display: block;
+  color: var(--muted);
+  text-decoration: none;
+  margin-bottom: 0.55rem;
+}
+.ft a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.ft-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 1rem 0 1.8rem;
+}
+
+/* ---------- celular ---------- */
+@media (max-width: 860px) {
+  .hd-in {
+    gap: 1rem;
+  }
+  .hd-nav {
+    display: none;
+  }
+  .hd-account span {
+    display: none;
+  }
+  .slide-in {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    min-height: 0;
+    padding: 2.2rem 0;
+  }
+  .slide-art-logo img {
+    max-width: 180px;
+  }
+  .spot {
+    grid-template-columns: 1fr;
+  }
+  .spot-text {
+    padding: 1.6rem;
+  }
+  .ft-cols {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .quick {
+    gap: 1.4rem 2rem;
+  }
+}
+
+/* ---------- ajustes: destaque acompanha o tema ---------- */
+.home .slides {
+  padding: 0;
+}
+html[data-theme="light"] body.home {
+  --bg: #fafafa;
+  --surface: #ffffff;
+}
+html[data-theme="light"] .slide {
+  background: #eeeeee;
+  color: #1b1b1b;
+}
+html[data-theme="light"] .slide-peppa {
+  background: #f1ebf5;
+}
+html[data-theme="light"] .slide p {
+  color: #3a3a3a;
+}
+html[data-theme="light"] .slide .b-solid {
+  background: #1b1b1b;
+  color: #fff;
+}
+
+/* tema claro: a página toda num branco suave (o cinza #f4f4f4 do EMGN), sem branco puro */
+html[data-theme="light"] body.home {
+  --bg: #f4f4f4;
+  --bg-soft: #eaeaea;
+  --surface: #fbfbfb;
+  --line: #dddddd;
+}
+html[data-theme="light"] .slide {
+  background: #ececec;
+}
+
+/* slides sempre do mesmo tamanho (a imagem se ajusta dentro) */
+.slide-in {
+  height: 520px;
+  min-height: 0;
+}
+.slide-art {
+  height: 100%;
+  max-height: 440px;
+  display: grid;
+  place-items: center;
+}
+.slide-art img {
+  max-height: 440px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+@media (max-width: 860px) {
+  .slide-in {
+    height: 560px;
+    grid-template-rows: auto 1fr;
+    align-content: start;
+  }
+  .slide-art,
+  .slide-art img {
+    max-height: 220px;
+  }
+}
