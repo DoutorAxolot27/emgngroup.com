@@ -425,7 +425,7 @@ a.brand-card:hover h3 {
   .hd-nav {
     display: none;
   }
-  .hd-account span {
+  .hd-account span:not(.hd-letter) {
     display: none;
   }
   .slide-in {
@@ -791,4 +791,43 @@ html[data-theme="dark"] .account-wrap [data-view="account"]:not([hidden]) {
 }
 .info-list > div:last-child {
   border-bottom: 1px solid var(--line);
+}
+
+/* topo com a pessoa logada */
+.hd-account img,
+.hd-letter {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.hd-letter {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.hd-name {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .hd-name {
+    display: none;
+  }
+}
+/* nome de usuário embaixo do nome de exibição */
+.me-handle {
+  margin: -0.3rem 0 0.2rem;
+}
+#names .form + .form {
+  margin-top: 1rem;
+}
+#names {
+  margin-bottom: 1rem;
 }

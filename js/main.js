@@ -58,6 +58,43 @@ langBtn?.addEventListener("click", () => {
 });
 paintLangBtn();
 
+/* ---------- topo: nome e foto de quem entrou na Conta APSO ---------- */
+// A página da conta (js/account.js) guarda { name, avatar } em "apso-me". Sem login, mostra "Conta APSO".
+const accLink = document.querySelector(".hd-account");
+const accDefault = accLink?.innerHTML;
+window.paintHeaderAccount = () => {
+  if (!accLink) return;
+  let who = null;
+  try {
+    if (localStorage.getItem("apso-conta")) who = JSON.parse(localStorage.getItem("apso-me") || "null");
+  } catch {}
+  if (!who?.name) {
+    accLink.innerHTML = accDefault;
+    accLink.classList.remove("signed-in");
+    return;
+  }
+  accLink.classList.add("signed-in");
+  accLink.textContent = "";
+  if (who.avatar) {
+    const img = document.createElement("img");
+    img.src = who.avatar;
+    img.alt = "";
+    accLink.append(img);
+  } else {
+    const letter = document.createElement("span");
+    letter.className = "hd-letter";
+    letter.textContent = who.name.slice(0, 1).toUpperCase();
+    accLink.append(letter);
+  }
+  const name = document.createElement("span");
+  name.className = "hd-name";
+  name.textContent = who.name;
+  accLink.append(name);
+};
+window.paintHeaderAccount();
+// entrou ou saiu em outra aba
+addEventListener("storage", (e) => (e.key === "apso-me" || e.key === "apso-conta") && window.paintHeaderAccount());
+
 /* ---------- ano no rodapé ---------- */
 document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 

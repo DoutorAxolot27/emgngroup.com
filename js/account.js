@@ -182,6 +182,7 @@ $("#form-newpass")?.addEventListener("submit", async (e) => {
 const EXTRA = {
   mc: "mc_uuid,mc_verified,renamed_from", // 002_minecraft_link.sql (repositório do Peppa Client)
   avatar: "avatar_path", // supabase/003_avatars.sql (este repositório)
+  names: "display_name", // supabase/004_names.sql (este repositório)
 };
 let colsPromise = null;
 function profileCols() {
@@ -194,6 +195,7 @@ function profileCols() {
     const list = ["id", "username", "mc_name"];
     if (have.mc) list.push(EXTRA.mc);
     if (have.avatar) list.push(EXTRA.avatar);
+    if (have.names) list.push(EXTRA.names);
     return { have, list: list.join(",") };
   })();
   return colsPromise;
@@ -216,6 +218,8 @@ function avatarHtml(p, extra = "") {
     ? `<img class="avatar${pixel} ${extra}" src="${esc(src)}" alt="" loading="lazy" />`
     : `<span class="avatar letter ${extra}">${esc(p.username.slice(0, 1).toUpperCase())}</span>`;
 }
+/** Nome que aparece para as pessoas: o de exibição, senão o de usuário. */
+const shownName = (p) => (p.display_name && p.display_name.trim()) || p.username;
 const verifiedBadge = (p) =>
   p.mc_verified
     ? ` <span class="verified" title="Minecraft verificado / Verified Minecraft account">✓</span>`
@@ -234,8 +238,21 @@ async function loadMe(session) {
 }
 
 function paintMe(have = {}) {
-  $("#me-username").innerHTML = esc(me.username) + verifiedBadge(me);
+  $("#me-username").innerHTML = esc(shownName(me)) + verifiedBadge(me);
+  $("#me-handle").textContent = "@" + me.username;
   paintEmail();
+  rememberMe();
+
+  // nomes: só aparece quando o banco já tem o 004_names.sql
+  $("#names").hidden = !have.names;
+  if (have.names) {
+    const fd = $("#form-display");
+    if (document.activeElement !== fd.display) fd.display.value = me.display_name || "";
+    fd.display.placeholder = me.username;
+    const fu = $("#form-username");
+    if (document.activeElement !== fu.username) fu.username.value = me.username;
+    paintUsernameRule();
+  }
   if (me.created_at) {
     const d = (lang) => new Date(me.created_at).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
     $("#me-since").innerHTML = t(`Membro desde ${d("pt-BR")}`, `Member since ${d("en-US")}`);
@@ -266,6 +283,114 @@ function paintMe(have = {}) {
     "info"
   );
 }
+
+/* nome e foto guardados no navegador, para o topo de todas as páginas mostrar quem entrou (js/main.js) */
+function rememberMe() {
+  try {
+    localStorage.setItem("apso-me", JSON.stringify({ name: shownName(me), avatar: avatarSrc(me, 64) }));
+  } catch {}
+  window.paintHeaderAccount?.();
+}
+function forgetMe() {
+  try {
+    localStorage.removeItem("apso-me");
+  } catch {}
+  window.paintHeaderAccount?.();
+}
+
+/* nome de usuário: regra de troca (1 hora para mudar de ideia, até 3 trocas; depois 30 dias) */
+let usernameState = null;
+async function paintUsernameRule() {
+  const fu = $("#form-username");
+  const rule = $("#username-rule");
+  const btn = $("button", fu);
+  if (me.mc_verified) {
+    fu.username.readOnly = true;
+    btn.hidden = true;
+    rule.innerHTML = t(
+      "Seu nome de usuário é o seu nick verificado do Minecraft, então ele não troca por aqui.",
+      "Your username is your verified Minecraft name, so it can't be changed here."
+    );
+    return;
+  }
+  let st = null;
+  try {
+    const { data, error } = await sb.rpc("username_status");
+    if (!error) st = Array.isArray(data) ? data[0] : data;
+  } catch {}
+  usernameState = st;
+  const can = !st || st.can_change;
+  fu.username.readOnly = !can;
+  btn.hidden = !can;
+  const day = (lang) =>
+    new Date(st.next_change_at).toLocaleString(lang, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  if (!st || st.reason === "ok")
+    rule.innerHTML = t(
+      "É o seu @ único, usado para adicionar amigos. Depois de trocar, você tem 1 hora para mudar de ideia (até 3 trocas). Depois disso, só 30 dias depois.",
+      "Your unique @, used to add friends. After changing it, you have 1 hour to change your mind (up to 3 changes). After that, only 30 days later."
+    );
+  else if (st.reason === "grace")
+    rule.innerHTML = t(
+      `Mudou de ideia? Você ainda pode trocar <strong>${st.changes_left}</strong> vez(es) até ${day("pt-BR")}.`,
+      `Changed your mind? You can still change it <strong>${st.changes_left}</strong> more time(s) until ${day("en-US")}.`
+    );
+  else
+    rule.innerHTML = t(
+      `Você poderá trocar de novo em ${day("pt-BR")}.`,
+      `You can change it again on ${day("en-US")}.`
+    );
+}
+
+$("#form-display")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const out = $(".msg", f);
+  const v = f.display.value.replace(/\s+/g, " ").trim();
+  if (v.length > 32) return msg(out, t("Até 32 caracteres.", "Up to 32 characters."));
+  busy(f, true);
+  const { error } = await sb.from("profiles").update({ display_name: v || null }).eq("id", me.id);
+  busy(f, false);
+  if (error) return msg(out, explain(error));
+  me.display_name = v || null;
+  paintMe((await profileCols()).have);
+  msg(out, t("✓ Salvo", "✓ Saved"), "ok");
+  setTimeout(() => (out.hidden = true), 2500);
+});
+
+$("#form-username")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const out = $(".msg", f);
+  const v = f.username.value.trim();
+  if (v === me.username) return msg(out, t("Esse já é o seu nome de usuário.", "That's already your username."));
+  if (!USERNAME_RE.test(v))
+    return msg(out, t("Use 3 a 16 caracteres: letras, números e _", "Use 3 to 16 characters: letters, numbers and _"));
+  const lastOne = usernameState?.reason === "grace" && usernameState.changes_left === 1;
+  const ask = lastOne
+    ? "Esta é a última troca. Depois, só daqui a 30 dias. Continuar?\nThis is your last change. After it, only in 30 days. Continue?"
+    : "Trocar o nome de usuário para @" + v + "?\nChange your username to @" + v + "?";
+  if (!confirm(ask)) return;
+  busy(f, true);
+  const { error } = await sb.rpc("change_username", { new_name: v });
+  busy(f, false);
+  if (error) {
+    const m = String(error.message || "");
+    if (m.includes("username_taken")) return msg(out, t("Esse nome de usuário já está em uso.", "This username is taken."));
+    if (m.includes("username_wait")) {
+      await paintUsernameRule();
+      return msg(out, t("Você precisa esperar para trocar de novo.", "You need to wait to change it again."));
+    }
+    if (m.includes("username_verified"))
+      return msg(out, t("Contas com ✓ usam o nick do Minecraft.", "Accounts with ✓ use the Minecraft name."));
+    if (m.includes("invalid_username"))
+      return msg(out, t("Use 3 a 16 caracteres: letras, números e _", "Use 3 to 16 characters: letters, numbers and _"));
+    return msg(out, explain(error));
+  }
+  me.username = v;
+  me.renamed_from = null;
+  paintMe((await profileCols()).have);
+  msg(out, t(`✓ Agora você é @${esc(v)}`, `✓ You're now @${esc(v)}`), "ok");
+});
 
 /* e-mail escondido (botão de olho), para não aparecer em prints */
 let emailShown = false;
@@ -381,6 +506,7 @@ $("#btn-logout")?.addEventListener("click", async (e) => {
   if (error) await sb.auth.signOut({ scope: "local" });
   b.disabled = false;
   me = null;
+  forgetMe();
   emailShown = false;
   show("login");
 });
@@ -425,7 +551,7 @@ function row(fr, peer, kind) {
         : `<button class="btn small ghost" data-remove="${fr.id}" data-confirm="${esc(peer.username)}" title="Desfazer amizade / Unfriend">✕</button>`;
   return `<li class="friend">
     ${avatarHtml(peer)}
-    <div class="who"><strong>${esc(peer.username)}</strong>${verifiedBadge(peer)}${peer.mc_name && peer.mc_name.toLowerCase() !== peer.username.toLowerCase() ? ` <span class="muted">(${esc(peer.mc_name)})</span>` : ""}<small>${sub}</small></div>
+    <div class="who"><strong>${esc(shownName(peer))}</strong>${verifiedBadge(peer)}${shownName(peer) !== peer.username ? ` <span class="muted">@${esc(peer.username)}</span>` : ""}${peer.mc_name && peer.mc_name.toLowerCase() !== peer.username.toLowerCase() ? ` <span class="muted">(${esc(peer.mc_name)})</span>` : ""}<small>${sub}</small></div>
     <div class="acts">${actions}</div>
   </li>`;
 }
@@ -561,6 +687,7 @@ async function render(event, session) {
   if (!session) {
     stopBeat();
     me = null;
+    forgetMe();
     emailShown = false;
     if (!document.querySelector("[data-view]:not([hidden])") || $("[data-view='account']:not([hidden])") || $("[data-view='loading']:not([hidden])"))
       show("login");

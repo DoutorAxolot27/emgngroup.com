@@ -167,12 +167,38 @@
               <div>
                 <span class="eyebrow"><span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span></span>
                 <h1 id="me-username"></h1>
+                <p class="muted me-handle" id="me-handle"></p>
                 <p class="muted" id="me-since"></p>
               </div>
               <button class="btn" id="btn-logout" type="button"><span data-l="pt">Sair</span><span data-l="en">Sign out</span></button>
             </div>
             <div class="msg" id="photo-msg" hidden></div>
             <div class="msg" id="renamed-msg" hidden></div>
+
+            <div id="names" hidden>
+              <form id="form-display" class="form inline">
+                <label>
+                  <span><span data-l="pt">Nome de exibição</span><span data-l="en">Display name</span></span>
+                  <input name="display" maxlength="32" autocomplete="nickname" />
+                </label>
+                <button class="btn" type="submit"><span data-l="pt">Salvar</span><span data-l="en">Save</span></button>
+                <div class="msg" hidden></div>
+                <small class="muted mc-note">
+                  <span data-l="pt">É o nome que as pessoas veem. Pode ser qualquer um e trocar quando quiser.</span>
+                  <span data-l="en">The name people see. It can be anything and you can change it anytime.</span>
+                </small>
+              </form>
+
+              <form id="form-username" class="form inline">
+                <label>
+                  <span><span data-l="pt">Nome de usuário</span><span data-l="en">Username</span></span>
+                  <input name="username" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" />
+                </label>
+                <button class="btn" type="submit"><span data-l="pt">Trocar</span><span data-l="en">Change</span></button>
+                <div class="msg" hidden></div>
+                <small class="muted mc-note" id="username-rule"></small>
+              </form>
+            </div>
 
             <form id="form-mc" class="form inline">
               <label>
