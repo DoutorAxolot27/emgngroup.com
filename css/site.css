@@ -1,13 +1,13 @@
-/* EMGN — visual novo (página inicial)
+/* EMGN — visual do site todo (carrega depois do style.css e manda nele).
    Ideia: limpo e "de empresa": fundo liso, cantos pouco arredondados, sem brilho nem degradê.
    As cores das marcas aparecem só em detalhes (a faixinha em cima de cada cartão). */
 
-body.home {
+body {
   --max: 1400px;
   --r: 8px;
   line-height: 1.5;
 }
-html[data-theme="light"] body.home {
+html[data-theme="light"] body {
   --bg: #ffffff;
   --bg-soft: #f2f2f2;
   --surface: #ffffff;
@@ -19,8 +19,8 @@ html[data-theme="light"] body.home {
   --solid-text: #fff;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.08);
 }
-html[data-theme="dark"] body.home,
-:root body.home {
+html[data-theme="dark"] body,
+:root body {
   --bg: #121212;
   --bg-soft: #1c1c1c;
   --surface: #1f1f1f;
@@ -32,15 +32,18 @@ html[data-theme="dark"] body.home,
   --solid-text: #121212;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.35);
 }
-body.home {
+body {
   background: var(--bg);
 }
-.home .in,
-.home .hd-in {
+.in,
+.hd-in {
   width: min(100% - 3rem, var(--max));
   margin-inline: auto;
 }
-.home svg {
+.hd svg,
+.ft svg,
+.quick svg,
+.slides svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -119,7 +122,7 @@ body.home {
 }
 
 /* ---------- botões ---------- */
-.home .b {
+.b {
   display: inline-block;
   padding: 0.7rem 1.2rem;
   border-radius: 4px;
@@ -451,10 +454,10 @@ a.brand-card:hover h3 {
 }
 
 /* ---------- ajustes: destaque acompanha o tema ---------- */
-.home .slides {
+.slides {
   padding: 0;
 }
-html[data-theme="light"] body.home {
+html[data-theme="light"] body {
   --bg: #fafafa;
   --surface: #ffffff;
 }
@@ -474,7 +477,7 @@ html[data-theme="light"] .slide .b-solid {
 }
 
 /* tema claro: a página toda num branco suave (o cinza #f4f4f4 do EMGN), sem branco puro */
-html[data-theme="light"] body.home {
+html[data-theme="light"] body {
   --bg: #f4f4f4;
   --bg-soft: #eaeaea;
   --surface: #fbfbfb;
@@ -511,4 +514,218 @@ html[data-theme="light"] .slide {
   .slide-art img {
     max-height: 220px;
   }
+}
+
+/* =========================================================
+   Todas as páginas: o estilo antigo (style.css) ganha o visual novo
+   ========================================================= */
+html[data-theme="light"] body {
+  --surface-2: var(--bg-soft);
+  --line-strong: #cfcfcf;
+  --accent: #1b1b1b;
+  --accent-text: #fff;
+  --accent-2: var(--muted);
+  --glow: none;
+  --radius: 8px;
+  --banner: #ececec;
+}
+html[data-theme="dark"] body,
+:root body {
+  --surface-2: var(--bg-soft);
+  --line-strong: #3a3a3a;
+  --accent: #f2f2f2;
+  --accent-text: #121212;
+  --accent-2: var(--muted);
+  --glow: none;
+  --radius: 8px;
+  --banner: #1b1b1b;
+}
+/* área da APSO: mesmo visual, com roxo só nos botões, links e faixa do topo */
+html[data-theme="light"] body.apso {
+  --bg: #f4f4f4;
+  --bg-soft: #eaeaea;
+  --surface: #fbfbfb;
+  --surface-2: #eaeaea;
+  --line: #dddddd;
+  --line-strong: #cfcfcf;
+  --text: #1b1b1b;
+  --muted: #555;
+  --accent: #6a32f0;
+  --accent-text: #fff;
+  --link: #6a32f0;
+  --solid-bg: #6a32f0;
+  --solid-text: #fff;
+  --banner: #f1ebf5;
+}
+html[data-theme="dark"] body.apso,
+:root body.apso {
+  --bg: #121212;
+  --bg-soft: #1c1c1c;
+  --surface: #1f1f1f;
+  --surface-2: #1c1c1c;
+  --line: #2e2e2e;
+  --line-strong: #3a3a3a;
+  --text: #f2f2f2;
+  --muted: #a8a8a8;
+  --accent: #8a5cff;
+  --accent-text: #fff;
+  --link: #a98bff;
+  --solid-bg: #8a5cff;
+  --solid-text: #fff;
+  --banner: #27162a;
+}
+#pixels {
+  display: none;
+}
+
+/* faixa do topo das páginas (APSO, 404) */
+section.hero {
+  background: var(--banner);
+  text-align: left;
+  padding: 4.5rem 0;
+}
+.hero .wrap {
+  width: min(100% - 3rem, var(--max));
+}
+.hero h1 {
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.hero p.lead {
+  margin: 0 0 1.6rem;
+  max-width: 38rem;
+  color: var(--muted);
+}
+.hero .actions {
+  justify-content: flex-start;
+}
+.hero-logo {
+  margin: 0 0 1.5rem;
+  width: 120px;
+  filter: none !important;
+  animation: none;
+}
+
+/* textos pequenos acima dos títulos: sem MAIÚSCULAS nem cor forte */
+.eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted) !important;
+  margin-bottom: 0.3rem;
+}
+.section-head h2,
+.prose h1,
+.prose h2 {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.wrap {
+  width: min(100% - 3rem, var(--max));
+}
+
+/* botões retos */
+.btn {
+  border-radius: 4px;
+  padding: 0.7rem 1.2rem;
+  border-width: 2px;
+  border-color: var(--text);
+  box-shadow: none !important;
+}
+.btn:hover {
+  background: var(--bg-soft);
+  border-color: var(--text);
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.btn.primary:hover {
+  filter: none;
+  opacity: 0.88;
+  background: var(--accent);
+}
+.icon-btn {
+  border-radius: 4px;
+}
+
+/* cartões e painéis */
+.card,
+.panel,
+.feature {
+  border: 0;
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .feature {
+  border: 1px solid var(--line);
+}
+.card {
+  border-top: 4px solid var(--card-color, var(--accent)) !important;
+}
+a.card:hover {
+  transform: none;
+  border-color: var(--card-color, var(--accent));
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 10px 28px rgba(0, 0, 0, 0.16);
+}
+a.card:hover h3 {
+  text-decoration: underline;
+}
+.card .badge-icon {
+  background: none;
+  width: auto;
+  height: auto;
+  justify-content: start;
+}
+.card .badge-icon img {
+  width: 48px;
+  height: 48px;
+}
+.card .area {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--muted);
+}
+.card .more {
+  color: var(--link);
+}
+.tag,
+.tag.live {
+  border: 0;
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--muted) !important;
+}
+.feature .pigs img {
+  filter: none !important;
+  animation: none !important;
+}
+.note {
+  border: 0;
+  background: var(--bg-soft);
+  border-radius: var(--r);
+}
+.shot img {
+  border-radius: var(--r);
+  border-color: var(--line);
+}
+.shot:hover img {
+  transform: none;
+  box-shadow: var(--shadow);
+  border-color: var(--line-strong);
+}
+
+/* formulários */
+input,
+select,
+textarea {
+  border-radius: 4px !important;
 }

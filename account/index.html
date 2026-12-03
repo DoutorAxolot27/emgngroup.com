@@ -11,27 +11,32 @@
     <link rel="canonical" href="https://emgngroup.com/account/" />
     <link rel="icon" href="../assets/apso/peppa.png" />
     <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/site.css" />
     <script src="../js/theme.js"></script>
     <script src="../js/main.js" defer></script>
     <script src="../js/account.js" type="module"></script>
   </head>
   <body class="apso" data-page="account">
-    <canvas id="pixels" aria-hidden="true"></canvas>
 
-    <header class="topbar">
-      <div class="wrap">
-        <a class="brand" href="../apso/">
-          <img src="../assets/apso/peppa.png" alt="" />
-          APSO Studio
+    <header class="hd">
+      <div class="hd-in">
+        <a class="hd-brand" href="../apso/">
+          <img src="../assets/apso/peppa.png" alt="" width="28" height="28" style="image-rendering: pixelated" />
+          <span>APSO Studio</span>
         </a>
-        <nav class="nav">
-          <a href="../apso/">Peppa Client</a>
-          <a href="./" aria-current="page"><span data-l="pt">Conta</span><span data-l="en">Account</span></a>
+        <nav class="hd-nav">
+          <a href="../apso/#peppa">Peppa Client</a>
+          <a href="../apso/#prints"><span data-l="pt">Prints</span><span data-l="en">Screenshots</span></a>
+          <a href="../apso/#apps">Apps</a>
           <a href="../">EMGN</a>
         </nav>
-        <div class="tools">
-          <button class="icon-btn" id="lang-btn" type="button">EN</button>
-          <button class="icon-btn" id="theme-btn" type="button">☀</button>
+        <div class="hd-tools">
+          <button class="hd-btn" id="lang-btn" type="button">EN</button>
+          <button class="hd-btn" id="theme-btn" type="button">☀</button>
+          <a class="hd-account" href="../account/">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+            <span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span>
+          </a>
         </div>
       </div>
     </header>
@@ -248,17 +253,34 @@
       </div>
     </main>
 
-    <footer class="footer">
-      <div class="wrap">
-        <span>
-          APSO Studio · <span data-l="pt">uma marca</span><span data-l="en">an</span> <a href="../">EMGN</a>
-          <span data-l="en">brand</span>
-        </span>
-        <span>
-          <a href="../privacy/"><span data-l="pt">Privacidade</span><span data-l="en">Privacy</span></a> ·
-          <span data-l="pt">Não é afiliado à Mojang nem à Microsoft</span>
-          <span data-l="en">Not affiliated with Mojang or Microsoft</span>
-        </span>
+    <footer class="ft">
+      <div class="in">
+        <div class="ft-cols">
+          <div>
+            <h4>EMGN</h4>
+            <a href="../"><span data-l="pt">Início</span><span data-l="en">Home</span></a>
+            <a href="../#marcas"><span data-l="pt">Marcas</span><span data-l="en">Brands</span></a>
+          </div>
+          <div>
+            <h4>APSO Studio</h4>
+            <a href="../apso/"><span data-l="pt">Início</span><span data-l="en">Home</span></a>
+            <a href="../apso/#peppa">Peppa Client</a>
+            <a href="../apso/#prints"><span data-l="pt">Prints</span><span data-l="en">Screenshots</span></a>
+          </div>
+          <div>
+            <h4><span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span></h4>
+            <a href="../account/"><span data-l="pt">Entrar</span><span data-l="en">Sign in</span></a>
+            <a href="../privacy/"><span data-l="pt">Privacidade</span><span data-l="en">Privacy</span></a>
+          </div>
+          <div>
+            <h4><span data-l="pt">Mais</span><span data-l="en">More</span></h4>
+            <a href="https://github.com/DoutorAxolot27" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="ft-bottom">
+          <span>© <span data-year>2026</span> EMGN · EmpresasMultiGotaNexos</span>
+          <span><span data-l="pt">Não é afiliado à Mojang nem à Microsoft</span><span data-l="en">Not affiliated with Mojang or Microsoft</span></span>
+        </div>
       </div>
     </footer>
   </body>
