@@ -12,6 +12,9 @@ const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "apso-conta" },
 });
 
+// Qual página: "account" (Conta EMGN) | "profile" (Perfil APSO) | "confirmed" | "new-password"
+const page = document.body.dataset.page;
+
 const APP = "apso-site";
 const ONLINE_MS = 150 * 1000; // igual ao launcher
 const USERNAME_RE = /^[A-Za-z0-9_]{3,16}$/;
@@ -239,9 +242,23 @@ async function loadMe(session) {
 
 function paintMe(have = {}) {
   $("#me-username").innerHTML = esc(shownName(me)) + verifiedBadge(me);
-  $("#me-handle").textContent = "@" + me.username;
-  paintEmail();
   rememberMe();
+  if (me.created_at) {
+    const d = (lang) => new Date(me.created_at).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+    $("#me-since").innerHTML = t(`Membro desde ${d("pt-BR")}`, `Member since ${d("en-US")}`);
+  }
+  $("#me-avatar").innerHTML = avatarHtml(me, "big");
+
+  // Conta EMGN (/account/): dados pessoais e o atalho para o Perfil APSO
+  if (page === "account") {
+    paintEmail();
+    $("#apso-avatar").innerHTML = avatarHtml(me);
+    $("#apso-handle").innerHTML = "@" + esc(me.username) + verifiedBadge(me);
+    return;
+  }
+
+  // Perfil APSO (/apso/profile/): @, nome, foto, Minecraft (os amigos vêm em loadFriends)
+  $("#me-handle").textContent = "@" + me.username;
 
   // nomes: só aparece quando o banco já tem o 004_names.sql
   $("#names").hidden = !have.names;
@@ -253,11 +270,6 @@ function paintMe(have = {}) {
     if (document.activeElement !== fu.username) fu.username.value = me.username;
     paintUsernameRule();
   }
-  if (me.created_at) {
-    const d = (lang) => new Date(me.created_at).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
-    $("#me-since").innerHTML = t(`Membro desde ${d("pt-BR")}`, `Member since ${d("en-US")}`);
-  }
-  $("#me-avatar").innerHTML = avatarHtml(me, "big");
 
   // foto: só aparece quando o banco já tem o sistema de fotos
   $("#photo-tools").hidden = !have.avatar;
@@ -664,7 +676,7 @@ function startBeat() {
   heartbeat("No site");
   beat = setInterval(() => {
     if (document.visibilityState === "visible") heartbeat("No site");
-    loadFriends();
+    if (page === "profile") loadFriends();
   }, 60 * 1000);
 }
 function stopBeat() {
@@ -673,7 +685,6 @@ function stopBeat() {
 }
 
 /* ------------------------------------------------------------------ estado da página */
-const page = document.body.dataset.page; // "account" | "confirmed" | "new-password"
 
 async function render(event, session) {
   if (page === "new-password") {
@@ -683,12 +694,13 @@ async function render(event, session) {
   }
   if (page === "confirmed") return show(session ? "confirmed" : "confirmed-nosession");
 
-  // página /account/
+  // páginas /account/ (Conta EMGN) e /apso/profile/ (Perfil APSO)
   if (!session) {
     stopBeat();
     me = null;
     forgetMe();
     emailShown = false;
+    if (page === "profile") return show("signin");
     if (!document.querySelector("[data-view]:not([hidden])") || $("[data-view='account']:not([hidden])") || $("[data-view='loading']:not([hidden])"))
       show("login");
     return;
@@ -696,9 +708,10 @@ async function render(event, session) {
   try {
     await loadMe(session);
     show("account");
-    await loadFriends();
+    if (page === "profile") await loadFriends();
     startBeat();
   } catch (err) {
+    if (page === "profile") return show("signin");
     show("login");
     msg($("#form-login .msg"), explain(err));
   }
@@ -715,7 +728,7 @@ sb.auth.onAuthStateChange((event, session) => {
   // A renovação automática do login não muda nada na tela.
   if (event === "TOKEN_REFRESHED") return;
   // Já está mostrando a conta desta pessoa: não recarrega tudo de novo.
-  if (page === "account" && session && me?.id === session.user.id && event !== "USER_UPDATED") return;
+  if ((page === "account" || page === "profile") && session && me?.id === session.user.id && event !== "USER_UPDATED") return;
   // O Supabase pede para não fazer outras chamadas dentro deste callback.
   setTimeout(() => render(event, session), 0);
 });

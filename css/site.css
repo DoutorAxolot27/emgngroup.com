@@ -831,3 +831,37 @@ html[data-theme="dark"] .account-wrap [data-view="account"]:not([hidden]) {
 #names {
   margin-bottom: 1rem;
 }
+
+/* Conta EMGN: atalho para o Perfil APSO */
+.profile-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+.profile-link:hover strong {
+  text-decoration: underline;
+}
+.profile-link .avatar {
+  width: 44px;
+  height: 44px;
+}
+.profile-link-text {
+  display: grid;
+}
+.profile-link-go {
+  margin-left: auto;
+  color: var(--link);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: right;
+}
+@media (max-width: 560px) {
+  .profile-link-go {
+    display: none;
+  }
+}

@@ -3,39 +3,38 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>APSO Account · EMGN</title>
-    <meta name="description" content="Sign in to your APSO Account: the same account and friends as Peppa Client." />
-    <meta name="theme-color" content="#27162a" />
+    <title>EMGN Account · EMGN</title>
+    <meta name="description" content="Sign in to your EMGN Account: one account for every EMGN brand, including your APSO Profile." />
+    <meta name="theme-color" content="#1b1b1b" />
     <meta name="google" content="notranslate" />
     <meta name="robots" content="noindex" />
     <link rel="canonical" href="https://emgngroup.com/account/" />
-    <link rel="icon" href="../assets/apso/peppa.png" />
+    <link rel="icon" href="../assets/emgn/emgn-logo-cinza.png" />
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/site.css" />
     <script src="../js/theme.js"></script>
     <script src="../js/main.js" defer></script>
     <script src="../js/account.js" type="module"></script>
   </head>
-  <body class="apso" data-page="account">
+  <body data-page="account">
 
     <header class="hd">
       <div class="hd-in">
-        <a class="hd-brand" href="../apso/">
-          <img src="../assets/apso/peppa.png" alt="" width="28" height="28" style="image-rendering: pixelated" />
-          <span>APSO Studio</span>
+        <a class="hd-brand" href="../">
+          <img src="../assets/emgn/emgn-logo-cinza.png" alt="" width="28" height="28" />
+          <span>EMGN</span>
         </a>
         <nav class="hd-nav">
+          <a href="../#marcas"><span data-l="pt">Marcas</span><span data-l="en">Brands</span></a>
+          <a href="../apso/">APSO Studio</a>
           <a href="../apso/#peppa">Peppa Client</a>
-          <a href="../apso/#prints"><span data-l="pt">Prints</span><span data-l="en">Screenshots</span></a>
-          <a href="../apso/#apps">Apps</a>
-          <a href="../">EMGN</a>
         </nav>
         <div class="hd-tools">
           <button class="hd-btn" id="lang-btn" type="button">EN</button>
           <button class="hd-btn" id="theme-btn" type="button">☀</button>
           <a class="hd-account" href="../account/">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
-            <span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span>
+            <span data-l="pt">Conta EMGN</span><span data-l="en">EMGN Account</span>
           </a>
         </div>
       </div>
@@ -52,11 +51,11 @@
 
         <!-- entrar -->
         <section class="panel narrow" data-view="login" hidden>
-          <span class="eyebrow"><span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span></span>
+          <span class="eyebrow"><span data-l="pt">Conta EMGN</span><span data-l="en">EMGN Account</span></span>
           <h1><span data-l="pt">Entrar</span><span data-l="en">Sign in</span></h1>
           <p class="muted">
-            <span data-l="pt">A mesma conta do Peppa Client, com os mesmos amigos.</span>
-            <span data-l="en">The same account as Peppa Client, with the same friends.</span>
+            <span data-l="pt">Uma conta para todas as marcas do EMGN, incluindo o Perfil APSO do Peppa Client.</span>
+            <span data-l="en">One account for every EMGN brand, including your APSO Profile in Peppa Client.</span>
           </p>
           <form id="form-login" class="form">
             <label>
@@ -78,16 +77,16 @@
 
         <!-- criar conta -->
         <section class="panel narrow" data-view="register" hidden>
-          <span class="eyebrow"><span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span></span>
+          <span class="eyebrow"><span data-l="pt">Conta EMGN</span><span data-l="en">EMGN Account</span></span>
           <h1><span data-l="pt">Criar conta</span><span data-l="en">Create account</span></h1>
           <form id="form-register" class="form">
             <label>
-              <span><span data-l="pt">Apelido</span><span data-l="en">Username</span></span>
+              <span><span data-l="pt">Nome de usuário (@ do Perfil APSO)</span><span data-l="en">Username (@ for your APSO Profile)</span></span>
               <input id="reg-username" name="username" autocomplete="username" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required />
               <div class="msg" id="reg-username-hint" hidden></div>
               <small class="muted">
-                <span data-l="pt">É assim que seus amigos te acham. Não dá para trocar depois.</span>
-                <span data-l="en">This is how friends find you. It can't be changed later.</span>
+                <span data-l="pt">É assim que seus amigos te acham. Dá para trocar depois, com limite.</span>
+                <span data-l="en">This is how friends find you. You can change it later, with a limit.</span>
               </small>
             </label>
             <label>
@@ -129,7 +128,7 @@
 
         <!-- esqueci a senha -->
         <section class="panel narrow" data-view="forgot" hidden>
-          <span class="eyebrow"><span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span></span>
+          <span class="eyebrow"><span data-l="pt">Conta EMGN</span><span data-l="en">EMGN Account</span></span>
           <h1><span data-l="pt">Esqueci a senha</span><span data-l="en">Forgot password</span></h1>
           <p class="muted">
             <span data-l="pt">Digite o e-mail da conta. Vamos mandar um link para criar uma senha nova.</span>
@@ -148,75 +147,18 @@
           </p>
         </section>
 
-        <!-- minha conta -->
+        <!-- minha conta (Conta EMGN: login e dados pessoais; o perfil de jogador fica no Perfil APSO) -->
         <div data-view="account" hidden>
           <section class="panel me">
             <div class="me-head">
-              <div class="me-photo">
-                <div id="me-avatar"></div>
-                <div class="photo-tools" id="photo-tools" hidden>
-                  <label class="btn small" title="PNG, JPEG, WebP…">
-                    <input id="photo-input" type="file" accept="image/*" hidden />
-                    <span data-l="pt">Trocar foto</span><span data-l="en">Change photo</span>
-                  </label>
-                  <button class="btn small ghost" id="btn-photo-remove" type="button" hidden>
-                    <span data-l="pt">Remover</span><span data-l="en">Remove</span>
-                  </button>
-                </div>
-              </div>
+              <div class="me-photo"><div id="me-avatar"></div></div>
               <div>
-                <span class="eyebrow"><span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span></span>
+                <span class="eyebrow"><span data-l="pt">Conta EMGN</span><span data-l="en">EMGN Account</span></span>
                 <h1 id="me-username"></h1>
-                <p class="muted me-handle" id="me-handle"></p>
                 <p class="muted" id="me-since"></p>
               </div>
               <button class="btn" id="btn-logout" type="button"><span data-l="pt">Sair</span><span data-l="en">Sign out</span></button>
             </div>
-            <div class="msg" id="photo-msg" hidden></div>
-            <div class="msg" id="renamed-msg" hidden></div>
-
-            <div id="names" hidden>
-              <form id="form-display" class="form inline">
-                <label>
-                  <span><span data-l="pt">Nome de exibição</span><span data-l="en">Display name</span></span>
-                  <input name="display" maxlength="32" autocomplete="nickname" />
-                </label>
-                <button class="btn" type="submit"><span data-l="pt">Salvar</span><span data-l="en">Save</span></button>
-                <div class="msg" hidden></div>
-                <small class="muted mc-note">
-                  <span data-l="pt">É o nome que as pessoas veem. Pode ser qualquer um e trocar quando quiser.</span>
-                  <span data-l="en">The name people see. It can be anything and you can change it anytime.</span>
-                </small>
-              </form>
-
-              <form id="form-username" class="form inline">
-                <label>
-                  <span><span data-l="pt">Nome de usuário</span><span data-l="en">Username</span></span>
-                  <input name="username" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" />
-                </label>
-                <button class="btn" type="submit"><span data-l="pt">Trocar</span><span data-l="en">Change</span></button>
-                <div class="msg" hidden></div>
-                <small class="muted mc-note" id="username-rule"></small>
-              </form>
-            </div>
-
-            <form id="form-mc" class="form inline">
-              <label>
-                <span><span data-l="pt">Nick do Minecraft</span><span data-l="en">Minecraft name</span></span>
-                <input name="mc" maxlength="16" pattern="[A-Za-z0-9_]{0,16}" placeholder="Steve" />
-              </label>
-              <button class="btn" type="submit"><span data-l="pt">Salvar</span><span data-l="en">Save</span></button>
-              <div class="msg" hidden></div>
-              <small class="muted mc-note" id="mc-linked" hidden>
-                <span class="verified">✓</span>
-                <span data-l="pt">Vinculado à sua conta original do Minecraft pelo Peppa Client.</span>
-                <span data-l="en">Linked to your original Minecraft account through Peppa Client.</span>
-              </small>
-              <small class="muted mc-note" id="mc-unlinked" hidden>
-                <span data-l="pt">Para ganhar o ✓, vincule sua conta original do Minecraft no Peppa Client.</span>
-                <span data-l="en">To get the ✓, link your original Minecraft account in Peppa Client.</span>
-              </small>
-            </form>
           </section>
 
           <section class="panel" id="personal">
@@ -252,28 +194,22 @@
             <div class="msg" id="changepass-msg" hidden></div>
           </section>
 
-          <section class="panel" id="friends">
-            <div class="friends-head">
-              <h2><span data-l="pt">Amigos</span><span data-l="en">Friends</span> <span class="count" id="count-friends"></span></h2>
-              <form id="form-add" class="form inline add">
-                <input name="username" maxlength="16" placeholder="Username" aria-label="Friend's username" required />
-                <button class="btn primary" type="submit"><span data-l="pt">Adicionar</span><span data-l="en">Add</span></button>
-                <div class="msg" hidden></div>
-              </form>
-            </div>
-            <div class="msg" id="friends-msg" hidden></div>
-
-            <div id="box-incoming" hidden>
-              <h3><span data-l="pt">Pedidos recebidos</span><span data-l="en">Requests</span> <span class="count" id="count-incoming"></span></h3>
-              <ul class="friend-list" id="list-incoming"></ul>
-            </div>
-
-            <ul class="friend-list" id="list-friends"></ul>
-
-            <div id="box-outgoing" hidden>
-              <h3><span data-l="pt">Pedidos enviados</span><span data-l="en">Sent requests</span></h3>
-              <ul class="friend-list" id="list-outgoing"></ul>
-            </div>
+          <section class="panel" id="profiles">
+            <h2><span data-l="pt">Seus perfis</span><span data-l="en">Your profiles</span></h2>
+            <p class="muted small-text">
+              <span data-l="pt">Com a Conta EMGN você entra em todas as marcas do grupo. Cada uma pode ter o seu perfil.</span>
+              <span data-l="en">With your EMGN Account you sign in to every brand in the group. Each one can have its own profile.</span>
+            </p>
+            <a class="profile-link" href="../apso/profile/">
+              <span id="apso-avatar"></span>
+              <span class="profile-link-text">
+                <strong><span data-l="pt">Perfil APSO</span><span data-l="en">APSO Profile</span></strong>
+                <small class="muted" id="apso-handle"></small>
+              </span>
+              <span class="profile-link-go">
+                <span data-l="pt">@, foto, Minecraft e amigos</span><span data-l="en">@, photo, Minecraft and friends</span> ›
+              </span>
+            </a>
           </section>
         </div>
       </div>
@@ -294,8 +230,9 @@
             <a href="../apso/#prints"><span data-l="pt">Prints</span><span data-l="en">Screenshots</span></a>
           </div>
           <div>
-            <h4><span data-l="pt">Conta APSO</span><span data-l="en">APSO Account</span></h4>
+            <h4><span data-l="pt">Conta EMGN</span><span data-l="en">EMGN Account</span></h4>
             <a href="../account/"><span data-l="pt">Entrar</span><span data-l="en">Sign in</span></a>
+            <a href="../apso/profile/"><span data-l="pt">Perfil APSO</span><span data-l="en">APSO Profile</span></a>
             <a href="../privacy/"><span data-l="pt">Privacidade</span><span data-l="en">Privacy</span></a>
           </div>
           <div>
