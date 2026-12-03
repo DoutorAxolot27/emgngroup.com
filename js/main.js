@@ -92,6 +92,57 @@ window.paintHeaderAccount = () => {
   accLink.append(name);
 };
 window.paintHeaderAccount();
+
+/* cartão da conta (igual ao da Microsoft): clicar no nome abre, clicar fora ou Esc fecha */
+if (accLink) {
+  // endereço da raiz do site a partir do link da conta (".../account/")
+  const root = new URL("../", accLink.href).href;
+  const card = document.createElement("div");
+  card.className = "acc-card";
+  card.hidden = true;
+  accLink.after(card);
+
+  const close = () => {
+    card.hidden = true;
+    accLink.setAttribute("aria-expanded", "false");
+  };
+  accLink.addEventListener("click", (e) => {
+    if (!accLink.classList.contains("signed-in")) return; // sem login: vai para a página de entrar
+    e.preventDefault();
+    if (!card.hidden) return close();
+    let who = {};
+    try {
+      who = JSON.parse(localStorage.getItem("apso-me") || "{}");
+    } catch {}
+    const pic = who.avatar
+      ? Object.assign(document.createElement("img"), { src: who.avatar, alt: "" })
+      : Object.assign(document.createElement("span"), { className: "hd-letter", textContent: (who.name || "?").slice(0, 1).toUpperCase() });
+    card.innerHTML = `
+      <div class="acc-top">
+        <span class="acc-brand"><img src="${root}assets/emgn/emgn-logo-cinza.png" alt="" width="20" height="20" />EMGN</span>
+        <a href="${root}account/?logout=1"><span data-l="pt">Sair</span><span data-l="en">Sign out</span></a>
+      </div>
+      <div class="acc-body">
+        <span class="acc-pic"></span>
+        <div class="acc-info">
+          <strong class="acc-name"></strong>
+          <span class="acc-mail"></span>
+          <a href="${root}account/"><span data-l="pt">Ver conta</span><span data-l="en">View account</span></a>
+          <a href="${root}apso/profile/"><span data-l="pt">Perfil APSO</span><span data-l="en">APSO Profile</span></a>
+        </div>
+      </div>`;
+    card.querySelector(".acc-pic").append(pic);
+    card.querySelector(".acc-name").textContent = who.name || "";
+    card.querySelector(".acc-mail").textContent = who.email || "";
+    card.hidden = false;
+    accLink.setAttribute("aria-expanded", "true");
+  });
+  document.addEventListener("click", (e) => {
+    if (!card.hidden && !card.contains(e.target) && !accLink.contains(e.target)) close();
+  });
+  document.addEventListener("keydown", (e) => e.key === "Escape" && close());
+}
+
 // entrou ou saiu em outra aba
 addEventListener("storage", (e) => (e.key === "apso-me" || e.key === "apso-conta") && window.paintHeaderAccount());
 

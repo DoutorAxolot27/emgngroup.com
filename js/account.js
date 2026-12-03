@@ -299,7 +299,8 @@ function paintMe(have = {}) {
 /* nome e foto guardados no navegador, para o topo de todas as páginas mostrar quem entrou (js/main.js) */
 function rememberMe() {
   try {
-    localStorage.setItem("apso-me", JSON.stringify({ name: shownName(me), avatar: avatarSrc(me, 64) }));
+    // e-mail vai escondido pela metade (igual à página da conta), por causa de prints
+    localStorage.setItem("apso-me", JSON.stringify({ name: shownName(me), avatar: avatarSrc(me, 128), email: maskEmail(me.email) }));
   } catch {}
   window.paintHeaderAccount?.();
 }
@@ -646,19 +647,22 @@ $("#form-mc")?.addEventListener("submit", async (e) => {
   setTimeout(() => (out.hidden = true), 2500);
 });
 
-$("#btn-logout")?.addEventListener("click", async (e) => {
-  const b = e.currentTarget; // (depois de um await, e.currentTarget vira null)
-  b.disabled = true;
+async function signOutNow() {
   stopBeat();
   await heartbeat("offline");
   const { error } = await sb.auth.signOut();
   // Se o servidor não responder, sai pelo menos neste navegador.
   if (error) await sb.auth.signOut({ scope: "local" });
-  b.disabled = false;
   me = null;
   forgetMe();
   emailShown = false;
   show("login");
+}
+$("#btn-logout")?.addEventListener("click", async (e) => {
+  const b = e.currentTarget; // (depois de um await, e.currentTarget vira null)
+  b.disabled = true;
+  await signOutNow();
+  b.disabled = false;
 });
 
 $("#btn-changepass")?.addEventListener("click", async (e) => {
@@ -831,6 +835,12 @@ async function render(event, session) {
     return show("newpass-expired");
   }
   if (page === "confirmed") return show(session ? "confirmed" : "confirmed-nosession");
+
+  // "Sair" do cartão da conta no topo (qualquer página) chega aqui como /account/?logout=1
+  if (page === "account" && new URLSearchParams(location.search).has("logout")) {
+    history.replaceState(null, "", location.pathname);
+    if (session) return signOutNow();
+  }
 
   // páginas /account/ (Conta EMGN) e /apso/profile/ (Perfil APSO)
   if (!session) {
