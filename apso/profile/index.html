@@ -154,6 +154,31 @@
           </section>
         </div>
       </div>
+      <!-- editor da foto: zoom, arrastar e encaixar -->
+      <dialog class="photo-editor" id="photo-editor" aria-labelledby="pe-title">
+        <form method="dialog" class="pe-box">
+          <h2 id="pe-title"><span data-l="pt">Ajustar foto</span><span data-l="en">Adjust photo</span></h2>
+          <p class="muted small-text">
+            <span data-l="pt">Arraste para escolher o que aparece. Use a barra ou a rodinha do mouse para dar zoom.</span>
+            <span data-l="en">Drag to choose what shows. Use the slider or the mouse wheel to zoom.</span>
+          </p>
+          <canvas id="pe-canvas" width="640" height="640" aria-label="Photo preview / Prévia da foto"></canvas>
+          <div class="pe-zoom">
+            <button class="btn small" type="button" id="pe-fit" title="Fit the whole photo / Caber a foto inteira">
+              <span data-l="pt">Caber inteira</span><span data-l="en">Fit whole</span>
+            </button>
+            <input type="range" id="pe-range" min="0" max="1000" value="0" aria-label="Zoom" />
+            <button class="btn small" type="button" id="pe-fill" title="Fill the square / Preencher o quadrado">
+              <span data-l="pt">Preencher</span><span data-l="en">Fill</span>
+            </button>
+          </div>
+          <div class="msg info" id="pe-warn" hidden></div>
+          <div class="pe-actions">
+            <button class="btn" value="cancel" type="submit"><span data-l="pt">Cancelar</span><span data-l="en">Cancel</span></button>
+            <button class="btn primary" value="save" type="submit" id="pe-save"><span data-l="pt">Salvar foto</span><span data-l="en">Save photo</span></button>
+          </div>
+        </form>
+      </dialog>
     </main>
 
     <footer class="ft">

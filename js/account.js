@@ -425,19 +425,153 @@ $("#btn-email-eye")?.addEventListener("click", () => {
 });
 
 /* enviar / remover foto */
-async function squareWebp(file, size = 256) {
-  const img = await createImageBitmap(file);
-  const side = Math.min(img.width, img.height);
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const g = c.getContext("2d");
-  g.imageSmoothingQuality = "high";
-  g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
-  img.close?.();
-  const blob = await new Promise((ok) => c.toBlob(ok, "image/webp", 0.9));
-  // navegador sem WebP: cai para PNG
-  if (blob && blob.type === "image/webp") return { blob, ext: "webp", type: "image/webp" };
-  return { blob: await new Promise((ok) => c.toBlob(ok, "image/png")), ext: "png", type: "image/png" };
+/* ---------- editor da foto: zoom, arrastar e "caber inteira" (com aviso) ----------
+   Mostra a foto num quadrado. "Preencher" = a foto cobre o quadrado todo (padrão).
+   Afastando além disso, a foto inteira cabe e as sobras ganham um fundo desfocado da própria foto. */
+function editPhoto(file) {
+  return new Promise(async (resolve) => {
+    const dlg = $("#photo-editor");
+    const cv = $("#pe-canvas");
+    const range = $("#pe-range");
+    const warn = $("#pe-warn");
+    const g = cv.getContext("2d");
+    const V = cv.width; // tamanho da prévia (o arquivo final sai com 256 × 256)
+    let img;
+    try {
+      img = await createImageBitmap(file);
+    } catch {
+      return resolve(false); // não é uma imagem que o navegador abre
+    }
+    const W = img.width;
+    const H = img.height;
+    const fit = V / Math.max(W, H); // foto inteira dentro do quadrado
+    const cover = V / Math.min(W, H); // foto cobrindo o quadrado
+    const max = cover * 5;
+    let s = cover;
+    let ox = (V - W * s) / 2;
+    let oy = (V - H * s) / 2;
+
+    // a barra vai de "caber inteira" até 5× (escala em log, para o zoom parecer uniforme)
+    const toRange = (sc) => Math.round((Math.log(sc / fit) / Math.log(max / fit)) * 1000);
+    const fromRange = (v) => fit * Math.pow(max / fit, v / 1000);
+
+    function clamp() {
+      const w = W * s;
+      const h = H * s;
+      // maior que o quadrado: não deixa aparecer borda; menor: fica dentro do quadrado
+      ox = w >= V ? Math.min(0, Math.max(V - w, ox)) : Math.max(0, Math.min(V - w, ox));
+      oy = h >= V ? Math.min(0, Math.max(V - h, oy)) : Math.max(0, Math.min(V - h, oy));
+    }
+    function paint(ctx, size) {
+      const k = size / V;
+      ctx.clearRect(0, 0, size, size);
+      const covers = W * s >= V - 0.5 && H * s >= V - 0.5;
+      if (!covers) {
+        // fundo: a própria foto ampliada e desfocada
+        ctx.save();
+        ctx.filter = `blur(${Math.round(18 * k)}px) brightness(0.8)`;
+        const cw = W * cover * k;
+        const ch = H * cover * k;
+        ctx.drawImage(img, (size - cw) / 2, (size - ch) / 2, cw, ch);
+        ctx.restore();
+      }
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, ox * k, oy * k, W * s * k, H * s * k);
+    }
+    function draw() {
+      clamp();
+      paint(g, V);
+      range.value = toRange(s);
+      const notes = [];
+      if (s < cover - 1e-6)
+        notes.push(
+          t(
+            "A foto inteira não preenche o quadrado: as sobras ficam com um fundo desfocado e ela fica menor. <strong>Pode ficar ruim.</strong>",
+            "The whole photo doesn't fill the square: the gaps get a blurred background and the photo gets smaller. <strong>It may look bad.</strong>"
+          )
+        );
+      // pouca resolução para o tamanho final (256 px)
+      if ((256 / V) * s > 1.6)
+        notes.push(t("Com esse zoom a foto pode ficar borrada.", "At this zoom the photo may look blurry."));
+      warn.innerHTML = notes.join("<br>");
+      warn.hidden = !notes.length;
+    }
+    function zoomTo(ns, cx = V / 2, cy = V / 2) {
+      ns = Math.min(max, Math.max(fit, ns));
+      // mantém o ponto (cx, cy) no mesmo lugar
+      ox = cx - ((cx - ox) * ns) / s;
+      oy = cy - ((cy - oy) * ns) / s;
+      s = ns;
+      draw();
+    }
+    const toCanvas = (e) => {
+      const r = cv.getBoundingClientRect();
+      return [((e.clientX - r.left) * V) / r.width, ((e.clientY - r.top) * V) / r.height];
+    };
+
+    // arrastar (mouse e dedo)
+    let drag = null;
+    const down = (e) => {
+      drag = { p: toCanvas(e), ox, oy };
+      cv.setPointerCapture(e.pointerId);
+    };
+    const move = (e) => {
+      if (!drag) return;
+      const [x, y] = toCanvas(e);
+      ox = drag.ox + x - drag.p[0];
+      oy = drag.oy + y - drag.p[1];
+      draw();
+    };
+    const up = () => (drag = null);
+    const wheel = (e) => {
+      e.preventDefault();
+      const [x, y] = toCanvas(e);
+      zoomTo(s * Math.exp(-e.deltaY * 0.0015), x, y);
+    };
+    const onRange = () => zoomTo(fromRange(+range.value));
+    const onFit = () => zoomTo(fit);
+    const onFill = () => zoomTo(cover);
+
+    cv.addEventListener("pointerdown", down);
+    cv.addEventListener("pointermove", move);
+    cv.addEventListener("pointerup", up);
+    cv.addEventListener("pointercancel", up);
+    cv.addEventListener("wheel", wheel, { passive: false });
+    range.addEventListener("input", onRange);
+    $("#pe-fit").addEventListener("click", onFit);
+    $("#pe-fill").addEventListener("click", onFill);
+
+    dlg.addEventListener(
+      "close",
+      async () => {
+        cv.removeEventListener("pointerdown", down);
+        cv.removeEventListener("pointermove", move);
+        cv.removeEventListener("pointerup", up);
+        cv.removeEventListener("pointercancel", up);
+        cv.removeEventListener("wheel", wheel);
+        range.removeEventListener("input", onRange);
+        $("#pe-fit").removeEventListener("click", onFit);
+        $("#pe-fill").removeEventListener("click", onFill);
+        if (dlg.returnValue !== "save") {
+          img.close?.();
+          return resolve(null);
+        }
+        // arquivo final: 256 × 256 em WebP (ou PNG se o navegador não fizer WebP)
+        const out = document.createElement("canvas");
+        out.width = out.height = 256;
+        paint(out.getContext("2d"), 256);
+        img.close?.();
+        const webp = await new Promise((ok) => out.toBlob(ok, "image/webp", 0.9));
+        if (webp && webp.type === "image/webp") return resolve({ blob: webp, ext: "webp", type: "image/webp" });
+        resolve({ blob: await new Promise((ok) => out.toBlob(ok, "image/png")), ext: "png", type: "image/png" });
+      },
+      { once: true }
+    );
+
+    dlg.returnValue = "";
+    draw();
+    dlg.showModal();
+  });
 }
 
 function photoError(err) {
@@ -457,9 +591,13 @@ $("#photo-input")?.addEventListener("change", async (e) => {
   const out = $("#photo-msg");
   if (!file.type.startsWith("image/")) return msg(out, t("Escolha uma imagem.", "Pick an image."));
   if (file.size > 15 * 1024 * 1024) return msg(out, t("Imagem grande demais.", "Image too large."));
+  out.hidden = true;
+  const edited = await editPhoto(file);
+  if (edited === false) return msg(out, t("Não consegui abrir essa imagem.", "Couldn't open this image."));
+  if (!edited) return; // cancelou
   msg(out, t("Enviando…", "Uploading…"), "info");
   try {
-    const { blob, ext, type } = await squareWebp(file);
+    const { blob, ext, type } = edited;
     if (blob.size > 1024 * 1024) throw new Error("too large");
     const path = `${me.id}/${Date.now()}.${ext}`;
     const up = await sb.storage.from("avatars").upload(path, blob, { contentType: type, cacheControl: "31536000" });

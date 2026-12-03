@@ -865,3 +865,55 @@ html[data-theme="dark"] .account-wrap [data-view="account"]:not([hidden]) {
     display: none;
   }
 }
+
+/* editor da foto */
+.photo-editor {
+  border: 0;
+  padding: 0;
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  width: min(94vw, 420px);
+}
+.photo-editor::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.pe-box {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.4rem;
+}
+.pe-box h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+.pe-box p {
+  margin: 0;
+}
+#pe-canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--r);
+  background: var(--bg-soft);
+  cursor: grab;
+  touch-action: none;
+}
+#pe-canvas:active {
+  cursor: grabbing;
+}
+.pe-zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.pe-zoom input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+.pe-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
