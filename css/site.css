@@ -716,6 +716,7 @@ a.card:hover h3 {
 .shot img {
   border-radius: var(--r);
   border-color: var(--line);
+  aspect-ratio: auto; /* cada print no formato dela, sem cortar */
 }
 .shot:hover img {
   transform: none;
@@ -986,4 +987,52 @@ html[data-theme="dark"] .account-wrap [data-view="account"]:not([hidden]) {
 }
 .acc-info a {
   color: var(--link);
+}
+
+/* ---------- suporte: perguntas que abrem ---------- */
+.support {
+  padding: 0 0 2rem;
+}
+.support > * {
+  max-width: 860px;
+}
+.support h2:first-child {
+  margin-top: 0;
+}
+.support h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 2.2rem 0 0.8rem;
+}
+.faq {
+  background: var(--bg-soft);
+  border-radius: var(--r);
+}
+.faq details + details {
+  border-top: 1px solid var(--line);
+}
+.faq summary {
+  cursor: pointer;
+  padding: 1rem 1.2rem;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: "+";
+  color: var(--muted);
+  font-weight: 400;
+}
+.faq details[open] summary::after {
+  content: "−";
+}
+.faq details p {
+  margin: 0;
+  padding: 0 1.2rem 1.1rem;
+  color: var(--muted);
 }
