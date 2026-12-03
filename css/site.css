@@ -729,3 +729,66 @@ select,
 textarea {
   border-radius: 4px !important;
 }
+
+/* =========================================================
+   Menos bordas e a página "Minha conta" num bloco só
+   ========================================================= */
+.btn {
+  border-width: 1px;
+  border-color: var(--line-strong);
+}
+.btn:hover {
+  border-color: var(--line-strong);
+}
+.form input {
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+.form input:focus {
+  border-color: var(--accent);
+  box-shadow: none;
+}
+.eye {
+  border: 0 !important;
+  background: none !important;
+}
+.eye:hover {
+  background: var(--bg-soft) !important;
+}
+
+/* os 3 blocos (perfil, informações pessoais, amigos) viram um cartão com divisórias */
+.account-wrap [data-view="account"]:not([hidden]) {
+  display: block;
+  width: min(100%, 960px);
+  margin-inline: auto;
+  background: var(--surface);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+html[data-theme="dark"] .account-wrap [data-view="account"]:not([hidden]) {
+  border: 1px solid var(--line);
+}
+[data-view="account"] > .panel {
+  background: none;
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-view="account"] > .panel + .panel {
+  border-top: 1px solid var(--line) !important;
+}
+
+/* lista de e-mail e senha: linhas com divisória em vez de caixinhas */
+.info-list {
+  gap: 0;
+}
+.info-list > div {
+  background: none;
+  border-radius: 0;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+}
+.info-list > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
