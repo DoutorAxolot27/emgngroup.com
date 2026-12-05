@@ -74,6 +74,7 @@
               <span><span data-l="pt">Senha</span><span data-l="en">Password</span></span>
               <input name="password" type="password" autocomplete="current-password" required />
             </label>
+            <div class="captcha" data-captcha></div>
             <div class="msg" hidden></div>
             <button class="btn primary wide" type="submit"><span data-l="pt">Entrar</span><span data-l="en">Sign in</span></button>
           </form>
@@ -99,6 +100,10 @@
               </label>
             </div>
             <label>
+              <span><span data-l="pt">Telefone (opcional)</span><span data-l="en">Phone (optional)</span></span>
+              <input name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="+55 11 91234-5678" />
+            </label>
+            <label>
               <span>E-mail</span>
               <input name="email" type="email" autocomplete="email" required />
             </label>
@@ -110,6 +115,7 @@
               <span><span data-l="pt">Repita a senha</span><span data-l="en">Repeat password</span></span>
               <input name="password2" type="password" autocomplete="new-password" minlength="8" required />
             </label>
+            <div class="captcha" data-captcha></div>
             <div class="msg form-msg" hidden></div>
             <button class="btn primary wide" type="submit"><span data-l="pt">Criar conta</span><span data-l="en">Create account</span></button>
             <small class="muted">
@@ -148,11 +154,33 @@
               <span>E-mail</span>
               <input name="email" type="email" autocomplete="email" required />
             </label>
+            <div class="captcha" data-captcha></div>
             <div class="msg" hidden></div>
             <button class="btn primary wide" type="submit"><span data-l="pt">Mandar link</span><span data-l="en">Send link</span></button>
           </form>
           <p class="links">
             <a href="#" data-go="login"><span data-l="pt">Voltar para entrar</span><span data-l="en">Back to sign in</span></a>
+          </p>
+        </section>
+
+        <!-- segunda etapa do login: código do app de autenticação -->
+        <section class="panel narrow" data-view="mfa" hidden>
+          <span class="eyebrow"><span data-l="pt">Conta EMGN</span><span data-l="en">EMGN Account</span></span>
+          <h1><span data-l="pt">Digite o código</span><span data-l="en">Enter the code</span></h1>
+          <p class="muted">
+            <span data-l="pt">Sua conta tem verificação em duas etapas. Abra o app de autenticação no celular e digite o código de 6 números.</span>
+            <span data-l="en">Your account has two-step verification. Open the authenticator app on your phone and type the 6-digit code.</span>
+          </p>
+          <form id="form-mfa-login" class="form">
+            <label>
+              <span><span data-l="pt">Código</span><span data-l="en">Code</span></span>
+              <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required autofocus />
+            </label>
+            <div class="msg" hidden></div>
+            <button class="btn primary wide" type="submit"><span data-l="pt">Confirmar</span><span data-l="en">Confirm</span></button>
+          </form>
+          <p class="links">
+            <a href="#" id="mfa-cancel-login"><span data-l="pt">Sair e voltar</span><span data-l="en">Sign out and go back</span></a>
           </p>
         </section>
 
@@ -234,6 +262,10 @@
                     <span><span data-l="pt">Sobrenome</span><span data-l="en">Last name</span></span>
                     <input name="last" maxlength="40" autocomplete="family-name" />
                   </label>
+                  <label>
+                    <span><span data-l="pt">Telefone (opcional)</span><span data-l="en">Phone (optional)</span></span>
+                    <input name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="+55 11 91234-5678" />
+                  </label>
                   <div class="form-row">
                     <button class="btn" type="submit"><span data-l="pt">Salvar</span><span data-l="en">Save</span></button>
                     <div class="msg" hidden></div>
@@ -268,6 +300,44 @@
                   </div>
                 </dl>
                 <div class="msg" id="changepass-msg" hidden></div>
+              </div>
+
+              <!-- verificação em duas etapas (app de código, tipo Google Authenticator) -->
+              <div class="panel" id="mfa">
+                <h2><span data-l="pt">Verificação em duas etapas</span><span data-l="en">Two-step verification</span></h2>
+                <p class="muted small-text">
+                  <span data-l="pt">Além da senha, o site pede um código de 6 números do app de autenticação no seu celular (Google Authenticator, Microsoft Authenticator, Authy…). Assim, mesmo quem descobrir sua senha não entra.</span>
+                  <span data-l="en">Besides your password, the site asks for a 6-digit code from the authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Authy…). So even someone who finds out your password can't get in.</span>
+                </p>
+                <div class="mfa-status">
+                  <span id="mfa-state" class="muted"></span>
+                  <button class="btn small" id="btn-mfa-on" type="button" hidden><span data-l="pt">Ativar</span><span data-l="en">Turn on</span></button>
+                  <button class="btn small ghost" id="btn-mfa-off" type="button" hidden><span data-l="pt">Desativar</span><span data-l="en">Turn off</span></button>
+                </div>
+                <form id="form-mfa-setup" class="form mfa-setup" hidden>
+                  <ol class="mfa-steps">
+                    <li>
+                      <span data-l="pt">Abra o app de autenticação e escaneie este QR code:</span>
+                      <span data-l="en">Open your authenticator app and scan this QR code:</span>
+                      <div class="mfa-qr"><img id="mfa-qr" alt="QR code" width="180" height="180" /></div>
+                      <small class="muted">
+                        <span data-l="pt">Não dá para escanear? Digite este código no app:</span>
+                        <span data-l="en">Can't scan it? Type this key in the app:</span>
+                        <code id="mfa-secret"></code>
+                      </small>
+                    </li>
+                    <li>
+                      <span data-l="pt">Digite o código de 6 números que aparece no app:</span>
+                      <span data-l="en">Type the 6-digit code shown in the app:</span>
+                      <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required />
+                    </li>
+                  </ol>
+                  <div class="form-row">
+                    <button class="btn primary" type="submit"><span data-l="pt">Confirmar e ativar</span><span data-l="en">Confirm and turn on</span></button>
+                    <button class="btn ghost" type="button" id="btn-mfa-cancel"><span data-l="pt">Cancelar</span><span data-l="en">Cancel</span></button>
+                  </div>
+                </form>
+                <div class="msg" id="mfa-msg" hidden></div>
               </div>
             </section>
           </div>

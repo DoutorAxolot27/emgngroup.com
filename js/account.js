@@ -80,23 +80,158 @@ document.querySelectorAll("[data-go]").forEach((b) =>
   })
 );
 
+/* ------------------------------------------------------------------ anti-robô (Cloudflare Turnstile) */
+// Chave PÚBLICA do Turnstile (site key). Vazia = anti-robô desligado.
+// ATENÇÃO: quando ligar o CAPTCHA no Supabase, ele passa a ser exigido em TODO login, inclusive no
+// Peppa Client. Só ligue lá depois que o launcher também mandar o token.
+const TURNSTILE_SITE_KEY = "";
+const captchaTokens = new Map(); // formulário → token
+function setupCaptcha() {
+  if (!TURNSTILE_SITE_KEY || !document.querySelector("[data-captcha]")) return;
+  window.onTurnstileLoad = () =>
+    document.querySelectorAll("[data-captcha]").forEach((box) => {
+      const form = box.closest("form");
+      window.turnstile.render(box, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: document.documentElement.dataset.theme === "light" ? "light" : "dark",
+        callback: (tok) => captchaTokens.set(form, tok),
+        "expired-callback": () => captchaTokens.delete(form),
+        "error-callback": () => captchaTokens.delete(form),
+      });
+    });
+  const s = document.createElement("script");
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit";
+  s.async = true;
+  document.head.append(s);
+}
+/** Token do anti-robô do formulário. undefined = desligado; null = falta a pessoa confirmar. */
+function captchaFor(form) {
+  if (!TURNSTILE_SITE_KEY) return undefined;
+  return captchaTokens.get(form) || null;
+}
+function resetCaptcha(form) {
+  captchaTokens.delete(form);
+  try {
+    window.turnstile?.reset($("[data-captcha]", form));
+  } catch {}
+}
+const needCaptcha = () => t("Confirme que você não é um robô.", "Please confirm you're not a robot.");
+
 /* ------------------------------------------------------------------ entrar */
 $("#form-login")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.currentTarget;
   const out = $(".msg", f);
+  const captchaToken = captchaFor(f);
+  if (captchaToken === null) return msg(out, needCaptcha());
   busy(f, true);
-  const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+  const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value, options: { captchaToken } });
   busy(f, false);
+  resetCaptcha(f);
   if (error) return msg(out, explain(error));
   f.reset();
-  // onAuthStateChange abre "Minha conta"
+  // onAuthStateChange abre "Minha conta" (ou pede o código, se tiver verificação em duas etapas)
+});
+
+/* ------------------------------------------------------------------ verificação em duas etapas */
+// Login com senha → se a conta tiver o app de código, o render() mostra a tela "Digite o código".
+$("#form-mfa-login")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const out = $(".msg", f);
+  busy(f, true);
+  const { data: fac, error: e1 } = await sb.auth.mfa.listFactors();
+  const factor = fac?.totp?.[0];
+  if (e1 || !factor) {
+    busy(f, false);
+    return msg(out, explain(e1 || "no factor"));
+  }
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code: f.code.value.trim() });
+  busy(f, false);
+  if (error) return msg(out, t("Código errado ou vencido. Tente o código novo do app.", "Wrong or expired code. Try the new code in the app."));
+  f.reset();
+  // onAuthStateChange (MFA_CHALLENGE_VERIFIED) abre a conta
+});
+$("#mfa-cancel-login")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  signOutNow();
+});
+
+let pendingFactor = null; // fator criado ao clicar em "Ativar", esperando o primeiro código
+async function paintMfa() {
+  const state = $("#mfa-state");
+  if (!state || !sb) return;
+  const { data } = await sb.auth.mfa.listFactors();
+  const on = data?.totp?.find((x) => x.status === "verified");
+  state.innerHTML = on
+    ? `<span class="verified">✓</span> ` + t("Ativada", "On")
+    : t("Desativada", "Off");
+  $("#btn-mfa-on").hidden = !!on || !$("#form-mfa-setup").hidden;
+  $("#btn-mfa-off").hidden = !on;
+  $("#btn-mfa-off").dataset.factor = on?.id || "";
+}
+$("#btn-mfa-on")?.addEventListener("click", async () => {
+  const out = $("#mfa-msg");
+  msg(out, "");
+  // limpa tentativas antigas que ficaram pela metade
+  const { data: fac } = await sb.auth.mfa.listFactors();
+  for (const x of fac?.all || []) if (x.status !== "verified") await sb.auth.mfa.unenroll({ factorId: x.id });
+  const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "EMGN " + new Date().toISOString().slice(0, 16) });
+  if (error) return msg(out, explain(error));
+  pendingFactor = data.id;
+  $("#mfa-qr").src = data.totp.qr_code;
+  $("#mfa-secret").textContent = data.totp.secret;
+  $("#form-mfa-setup").hidden = false;
+  $("#btn-mfa-on").hidden = true;
+  $("#form-mfa-setup").code.focus();
+});
+$("#form-mfa-setup")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const out = $("#mfa-msg");
+  busy(f, true);
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: pendingFactor, code: f.code.value.trim() });
+  busy(f, false);
+  if (error) return msg(out, t("Código errado ou vencido. Tente o código novo do app.", "Wrong or expired code. Try the new code in the app."));
+  pendingFactor = null;
+  f.reset();
+  f.hidden = true;
+  msg(
+    out,
+    t("✓ Pronto! Agora o site vai pedir o código do app quando você entrar.", "✓ Done! The site will now ask for the app code when you sign in."),
+    "ok"
+  );
+  paintMfa();
+});
+$("#btn-mfa-cancel")?.addEventListener("click", async () => {
+  if (pendingFactor) await sb.auth.mfa.unenroll({ factorId: pendingFactor });
+  pendingFactor = null;
+  $("#form-mfa-setup").reset();
+  $("#form-mfa-setup").hidden = true;
+  paintMfa();
+});
+$("#btn-mfa-off")?.addEventListener("click", async (e) => {
+  const out = $("#mfa-msg");
+  if (!confirm("Desativar a verificação em duas etapas? / Turn off two-step verification?")) return;
+  const { error } = await sb.auth.mfa.unenroll({ factorId: e.currentTarget.dataset.factor });
+  if (error) return msg(out, explain(error));
+  await sb.auth.refreshSession(); // a sessão volta a ser de uma etapa só
+  msg(out, t("Verificação em duas etapas desativada.", "Two-step verification turned off."), "info");
+  paintMfa();
 });
 
 /* ------------------------------------------------------------------ criar conta */
 // A Conta EMGN pede só nome, sobrenome, e-mail e senha. O @ do Perfil APSO é criado sozinho pelo banco
 // (supabase/005_auto_username.sql) e a pessoa escolhe o dela no Perfil APSO, sem gastar troca.
 const cleanName = (s) => String(s || "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
+/** Telefone: só números, +, espaço, traço e parênteses. Vazio é ok. false = inválido. */
+function cleanPhone(s) {
+  const v = String(s || "").replace(/[^\d+()\s-]/g, "").replace(/\s+/g, " ").trim().slice(0, 20);
+  if (!v) return "";
+  const digits = v.replace(/\D/g, "").length;
+  return digits >= 8 && digits <= 15 ? v : false;
+}
+const badPhone = () => t("Telefone inválido. Use só números, com DDD (ex.: +55 11 91234-5678).", "Invalid phone. Use numbers only, with area code (e.g. +1 555 123 4567).");
 
 $("#form-register")?.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -104,20 +239,25 @@ $("#form-register")?.addEventListener("submit", async (e) => {
   const out = $(".msg.form-msg", f);
   const first_name = cleanName(f.first.value);
   const last_name = cleanName(f.last.value);
+  const phone = cleanPhone(f.phone.value);
   const email = f.email.value.trim();
   const password = f.password.value;
 
   if (!first_name) return msg(out, t("Escreva o seu nome.", "Type your first name."));
+  if (phone === false) return msg(out, badPhone());
   if (password.length < 8) return msg(out, t("A senha precisa ter pelo menos 8 caracteres.", "The password needs at least 8 characters."));
   if (password !== f.password2.value) return msg(out, t("As senhas não são iguais.", "The passwords don't match."));
+  const captchaToken = captchaFor(f);
+  if (captchaToken === null) return msg(out, needCaptcha());
 
   busy(f, true);
   const { data, error } = await sb.auth.signUp({
     email,
     password,
-    options: { data: { first_name, last_name }, emailRedirectTo: url("account/confirmed/") },
+    options: { data: { first_name, last_name, phone }, emailRedirectTo: url("account/confirmed/"), captchaToken },
   });
   busy(f, false);
+  resetCaptcha(f);
   if (error) return msg(out, explain(error));
   // Com confirmação de e-mail ligada, não vem sessão: a pessoa precisa clicar no link.
   if (!data.session) {
@@ -132,9 +272,12 @@ $("#form-forgot")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.currentTarget;
   const out = $(".msg", f);
+  const captchaToken = captchaFor(f);
+  if (captchaToken === null) return msg(out, needCaptcha());
   busy(f, true);
-  const { error } = await sb.auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: url("account/new-password/") });
+  const { error } = await sb.auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: url("account/new-password/"), captchaToken });
   busy(f, false);
+  resetCaptcha(f);
   if (error) return msg(out, explain(error));
   msg(
     out,
@@ -252,6 +395,9 @@ function paintFromCache() {
     const login = JSON.parse(localStorage.getItem("apso-conta") || "null");
     const cached = JSON.parse(localStorage.getItem("apso-profile") || "null");
     if (!login?.user?.id || cached?.id !== login.user.id) return;
+    // conta com verificaÃ§Ã£o em duas etapas e login ainda sem o cÃ³digo: nÃ£o mostra nada guardado
+    const aal = JSON.parse(atob(login.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).aal;
+    if (login.user.factors?.some((x) => x.status === "verified") && aal !== "aal2") return;
     if (page === "account" && new URLSearchParams(location.search).has("logout")) return;
     me = { ...cached, email: login.user.email, created_at: login.user.created_at, meta: login.user.user_metadata || {} };
     meFromCache = true;
@@ -278,8 +424,10 @@ function paintMe(have = {}) {
     if (!fn.contains(document.activeElement)) {
       fn.first.value = me.meta?.first_name || "";
       fn.last.value = me.meta?.last_name || "";
+      fn.phone.value = me.meta?.phone || "";
     }
     paintEmail();
+    if (sb) paintMfa();
     $("#apso-avatar").innerHTML = avatarHtml(me);
     $("#apso-handle").innerHTML = "@" + esc(me.username) + verifiedBadge(me);
     return;
@@ -450,12 +598,14 @@ $("#form-names")?.addEventListener("submit", async (e) => {
   const out = $(".msg", f);
   const first_name = cleanName(f.first.value);
   const last_name = cleanName(f.last.value);
+  const phone = cleanPhone(f.phone.value);
   if (!first_name) return msg(out, t("Escreva o seu nome.", "Type your first name."));
+  if (phone === false) return msg(out, badPhone());
   busy(f, true);
-  const { data, error } = await sb.auth.updateUser({ data: { first_name, last_name } });
+  const { data, error } = await sb.auth.updateUser({ data: { first_name, last_name, phone } });
   busy(f, false);
   if (error) return msg(out, explain(error));
-  me.meta = data.user?.user_metadata || { ...me.meta, first_name, last_name };
+  me.meta = data.user?.user_metadata || { ...me.meta, first_name, last_name, phone };
   paintMe((await profileCols()).have);
   msg(out, t("✓ Salvo", "✓ Saved"), "ok");
 });
@@ -923,9 +1073,18 @@ async function render(event, session) {
     forgetMe();
     emailShown = false;
     if (page === "profile") return show("signin");
-    if (!document.querySelector("[data-view]:not([hidden])") || $("[data-view='account']:not([hidden])") || $("[data-view='loading']:not([hidden])"))
+    if (!document.querySelector("[data-view]:not([hidden])") || $("[data-view='account']:not([hidden])") || $("[data-view='mfa']:not([hidden])") || $("[data-view='loading']:not([hidden])"))
       show("login");
     return;
+  }
+  // tem verificaÃ§Ã£o em duas etapas e ainda nÃ£o digitou o cÃ³digo: pede o cÃ³digo antes de abrir a conta
+  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+    stopBeat();
+    me = null;
+    forgetMe();
+    if (page !== "account") return location.assign(url("account/"));
+    return show("mfa");
   }
   try {
     await loadMe(session);
@@ -948,6 +1107,7 @@ if (hash.get("error")) {
 
 // Primeiro mostra o que está guardado; só então baixa a biblioteca e fala com o banco.
 paintFromCache();
+if (page === "account") setupCaptcha();
 const { createClient } = await import(SUPABASE_JS);
 sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "apso-conta" },
