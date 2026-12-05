@@ -1036,3 +1036,174 @@ html[data-theme="dark"] .account-wrap [data-view="account"]:not([hidden]) {
   padding: 0 1.2rem 1.1rem;
   color: var(--muted);
 }
+
+/* =========================================================
+   Conta EMGN e Perfil APSO: menu do lado esquerdo + abas
+   ========================================================= */
+.account-wrap .dash:not([hidden]) {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+  width: min(100%, 1120px);
+  background: none;
+  border: 0 !important;
+  box-shadow: none;
+  overflow: visible;
+}
+.dash-side {
+  position: sticky;
+  top: 5.5rem;
+  display: grid;
+  gap: 1rem;
+}
+.dash-me {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0.5rem 0.5rem;
+  min-width: 0;
+}
+.dash-me .avatar {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.dash-me > div:last-child {
+  display: grid;
+  min-width: 0;
+}
+.dash-me strong,
+.dash-me small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-nav {
+  display: grid;
+  gap: 2px;
+}
+.dash-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 4px;
+  color: var(--text);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+}
+.dash-nav a:hover {
+  background: var(--bg-soft);
+}
+.dash-nav a[aria-current="page"] {
+  background: var(--bg-soft);
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+.dash-nav svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dash-nav .dash-out,
+.dash-nav .count {
+  margin-left: auto;
+  color: var(--muted);
+}
+.dash-logout {
+  justify-self: start;
+  margin-left: 0.75rem;
+}
+
+/* cada aba é um cartão só, com divisórias entre as partes */
+.dash-tab:not([hidden]) {
+  padding: 0;
+  display: block;
+  background: var(--surface);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+html[data-theme="dark"] .dash-tab:not([hidden]) {
+  border: 1px solid var(--line);
+}
+.dash-tab > .panel {
+  background: none;
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+}
+.dash-tab > .panel + .panel {
+  border-top: 1px solid var(--line) !important;
+}
+.dash-tab h1 {
+  margin: 0.2rem 0 0.3rem;
+}
+
+/* nome e sobrenome lado a lado */
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+.form.two .form-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.form.two .form-row .msg {
+  margin: 0;
+}
+
+/* aparência: foto grande + botões */
+.look-photo {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  margin-top: 1.2rem;
+}
+.look-photo .photo-tools {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+@media (max-width: 820px) {
+  .account-wrap .dash:not([hidden]) {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .dash-side {
+    position: static;
+  }
+  .dash-nav {
+    display: flex;
+    overflow-x: auto;
+  }
+  .dash-nav a {
+    border-left: 0;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+  .dash-nav a[aria-current="page"] {
+    border-bottom-color: var(--accent);
+  }
+  .dash-nav .dash-out {
+    margin-left: 0.25rem;
+  }
+  .two {
+    grid-template-columns: 1fr;
+  }
+  .look-photo {
+    flex-direction: column;
+    align-items: start;
+  }
+}

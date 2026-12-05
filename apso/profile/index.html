@@ -67,99 +67,155 @@
           <a class="btn primary" href="../../account/"><span data-l="pt">Entrar com a Conta EMGN</span><span data-l="en">Sign in with EMGN Account</span></a>
         </section>
 
-        <!-- perfil -->
-        <div data-view="account" hidden>
-          <section class="panel me">
-            <div class="me-head">
-              <div class="me-photo">
-                <div id="me-avatar"></div>
-                <div class="photo-tools" id="photo-tools" hidden>
-                  <label class="btn small" title="PNG, JPEG, WebP…">
-                    <input id="photo-input" type="file" accept="image/*" hidden />
-                    <span data-l="pt">Trocar foto</span><span data-l="en">Change photo</span>
+
+        <!-- Perfil APSO: menu do lado esquerdo e as abas do lado direito -->
+        <div class="dash" data-view="account" hidden>
+          <aside class="dash-side">
+            <div class="dash-me">
+              <div id="me-avatar"></div>
+              <div>
+                <strong id="me-username"></strong>
+                <small class="muted" id="me-handle"></small>
+              </div>
+            </div>
+            <nav class="dash-nav" aria-label="Perfil APSO">
+              <a href="#profile" data-tab="profile">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+                <span data-l="pt">Perfil</span><span data-l="en">Profile</span>
+              </a>
+              <a href="#look" data-tab="look">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 17-5-5-9 8" /></svg>
+                <span data-l="pt">Aparência</span><span data-l="en">Appearance</span>
+              </a>
+              <a href="#friends" data-tab="friends">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.8 3.5 6" /></svg>
+                <span data-l="pt">Amigos</span><span data-l="en">Friends</span>
+                <span class="count" id="count-incoming-side"></span>
+              </a>
+              <a href="../../account/">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" /></svg>
+                <span data-l="pt">Conta EMGN</span><span data-l="en">EMGN Account</span>
+                <span class="dash-out">›</span>
+              </a>
+            </nav>
+          </aside>
+
+          <div class="dash-main">
+            <!-- perfil: @, nome de exibição e Minecraft -->
+            <section class="dash-tab" data-tab-panel="profile">
+              <div class="panel">
+                <span class="eyebrow"><span data-l="pt">Perfil APSO</span><span data-l="en">APSO Profile</span></span>
+                <h1><span data-l="pt">Seu perfil</span><span data-l="en">Your profile</span></h1>
+                <p class="muted" id="me-since"></p>
+                <div class="msg info" id="pick-username" hidden>
+                  <span data-l="pt"><strong>Escolha o seu @.</strong> O atual foi criado automaticamente. É por ele que seus amigos te acham, e esta primeira troca não conta no limite.</span>
+                  <span data-l="en"><strong>Pick your @.</strong> The current one was created automatically. It's how friends find you, and this first change doesn't count toward the limit.</span>
+                </div>
+                <div class="msg" id="renamed-msg" hidden></div>
+
+                <div id="names" hidden>
+                  <form id="form-username" class="form inline">
+                    <label>
+                      <span><span data-l="pt">Nome de usuário (@)</span><span data-l="en">Username (@)</span></span>
+                      <input name="username" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" />
+                    </label>
+                    <button class="btn" type="submit"><span data-l="pt">Trocar</span><span data-l="en">Change</span></button>
+                    <div class="msg" hidden></div>
+                    <small class="muted mc-note" id="username-rule"></small>
+                  </form>
+
+                  <form id="form-display" class="form inline">
+                    <label>
+                      <span><span data-l="pt">Nome de exibição</span><span data-l="en">Display name</span></span>
+                      <input name="display" maxlength="32" autocomplete="nickname" />
+                    </label>
+                    <button class="btn" type="submit"><span data-l="pt">Salvar</span><span data-l="en">Save</span></button>
+                    <div class="msg" hidden></div>
+                    <small class="muted mc-note">
+                      <span data-l="pt">É o nome que as pessoas veem. Pode ser qualquer um e trocar quando quiser.</span>
+                      <span data-l="en">The name people see. It can be anything and you can change it anytime.</span>
+                    </small>
+                  </form>
+                </div>
+
+                <form id="form-mc" class="form inline">
+                  <label>
+                    <span><span data-l="pt">Nick do Minecraft</span><span data-l="en">Minecraft name</span></span>
+                    <input name="mc" maxlength="16" pattern="[A-Za-z0-9_]{0,16}" placeholder="Steve" />
                   </label>
-                  <button class="btn small ghost" id="btn-photo-remove" type="button" hidden>
-                    <span data-l="pt">Remover</span><span data-l="en">Remove</span>
-                  </button>
+                  <button class="btn" type="submit"><span data-l="pt">Salvar</span><span data-l="en">Save</span></button>
+                  <div class="msg" hidden></div>
+                  <small class="muted mc-note" id="mc-linked" hidden>
+                    <span class="verified">✓</span>
+                    <span data-l="pt">Vinculado à sua conta original do Minecraft pelo Peppa Client.</span>
+                    <span data-l="en">Linked to your original Minecraft account through Peppa Client.</span>
+                  </small>
+                  <small class="muted mc-note" id="mc-unlinked" hidden>
+                    <span data-l="pt">Para ganhar o ✓, vincule sua conta original do Minecraft no Peppa Client.</span>
+                    <span data-l="en">To get the ✓, link your original Minecraft account in Peppa Client.</span>
+                  </small>
+                </form>
+              </div>
+            </section>
+
+            <!-- aparência: foto (depois: mais opções para personalizar) -->
+            <section class="dash-tab" data-tab-panel="look" hidden>
+              <div class="panel">
+                <h2><span data-l="pt">Aparência</span><span data-l="en">Appearance</span></h2>
+                <p class="muted small-text">
+                  <span data-l="pt">Como as pessoas veem você no site, no Peppa Client e nos outros apps da APSO.</span>
+                  <span data-l="en">How people see you on the site, in Peppa Client and in other APSO apps.</span>
+                </p>
+                <div class="look-photo">
+                  <div id="look-avatar"></div>
+                  <div>
+                    <strong><span data-l="pt">Foto de perfil</span><span data-l="en">Profile photo</span></strong>
+                    <p class="muted small-text">
+                      <span data-l="pt">Sem foto, aparece a cabeça da sua skin do Minecraft.</span>
+                      <span data-l="en">Without a photo, your Minecraft skin's head shows up.</span>
+                    </p>
+                    <div class="photo-tools" id="photo-tools" hidden>
+                      <label class="btn small" title="PNG, JPEG, WebP…">
+                        <input id="photo-input" type="file" accept="image/*" hidden />
+                        <span data-l="pt">Trocar foto</span><span data-l="en">Change photo</span>
+                      </label>
+                      <button class="btn small ghost" id="btn-photo-remove" type="button" hidden>
+                        <span data-l="pt">Remover</span><span data-l="en">Remove</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="msg" id="photo-msg" hidden></div>
+              </div>
+            </section>
+
+            <!-- amigos -->
+            <section class="dash-tab" data-tab-panel="friends" hidden>
+              <div class="panel" id="friends">
+                <div class="friends-head">
+                  <h2><span data-l="pt">Amigos</span><span data-l="en">Friends</span> <span class="count" id="count-friends"></span></h2>
+                  <form id="form-add" class="form inline add">
+                    <input name="username" maxlength="16" placeholder="Username" aria-label="Friend's username" required />
+                    <button class="btn primary" type="submit"><span data-l="pt">Adicionar</span><span data-l="en">Add</span></button>
+                    <div class="msg" hidden></div>
+                  </form>
+                </div>
+                <div class="msg" id="friends-msg" hidden></div>
+
+                <div id="box-incoming" hidden>
+                  <h3><span data-l="pt">Pedidos recebidos</span><span data-l="en">Requests</span> <span class="count" id="count-incoming"></span></h3>
+                  <ul class="friend-list" id="list-incoming"></ul>
+                </div>
+
+                <ul class="friend-list" id="list-friends"></ul>
+
+                <div id="box-outgoing" hidden>
+                  <h3><span data-l="pt">Pedidos enviados</span><span data-l="en">Sent requests</span></h3>
+                  <ul class="friend-list" id="list-outgoing"></ul>
                 </div>
               </div>
-              <div>
-                <span class="eyebrow"><span data-l="pt">Perfil APSO</span><span data-l="en">APSO Profile</span></span>
-                <h1 id="me-username"></h1>
-                <p class="muted me-handle" id="me-handle"></p>
-                <p class="muted" id="me-since"></p>
-              </div>
-            </div>
-            <div class="msg" id="photo-msg" hidden></div>
-            <div class="msg" id="renamed-msg" hidden></div>
-
-            <div id="names" hidden>
-              <form id="form-display" class="form inline">
-                <label>
-                  <span><span data-l="pt">Nome de exibição</span><span data-l="en">Display name</span></span>
-                  <input name="display" maxlength="32" autocomplete="nickname" />
-                </label>
-                <button class="btn" type="submit"><span data-l="pt">Salvar</span><span data-l="en">Save</span></button>
-                <div class="msg" hidden></div>
-                <small class="muted mc-note">
-                  <span data-l="pt">É o nome que as pessoas veem. Pode ser qualquer um e trocar quando quiser.</span>
-                  <span data-l="en">The name people see. It can be anything and you can change it anytime.</span>
-                </small>
-              </form>
-
-              <form id="form-username" class="form inline">
-                <label>
-                  <span><span data-l="pt">Nome de usuário</span><span data-l="en">Username</span></span>
-                  <input name="username" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" />
-                </label>
-                <button class="btn" type="submit"><span data-l="pt">Trocar</span><span data-l="en">Change</span></button>
-                <div class="msg" hidden></div>
-                <small class="muted mc-note" id="username-rule"></small>
-              </form>
-            </div>
-
-            <form id="form-mc" class="form inline">
-              <label>
-                <span><span data-l="pt">Nick do Minecraft</span><span data-l="en">Minecraft name</span></span>
-                <input name="mc" maxlength="16" pattern="[A-Za-z0-9_]{0,16}" placeholder="Steve" />
-              </label>
-              <button class="btn" type="submit"><span data-l="pt">Salvar</span><span data-l="en">Save</span></button>
-              <div class="msg" hidden></div>
-              <small class="muted mc-note" id="mc-linked" hidden>
-                <span class="verified">✓</span>
-                <span data-l="pt">Vinculado à sua conta original do Minecraft pelo Peppa Client.</span>
-                <span data-l="en">Linked to your original Minecraft account through Peppa Client.</span>
-              </small>
-              <small class="muted mc-note" id="mc-unlinked" hidden>
-                <span data-l="pt">Para ganhar o ✓, vincule sua conta original do Minecraft no Peppa Client.</span>
-                <span data-l="en">To get the ✓, link your original Minecraft account in Peppa Client.</span>
-              </small>
-            </form>
-          </section>
-
-          <section class="panel" id="friends">
-            <div class="friends-head">
-              <h2><span data-l="pt">Amigos</span><span data-l="en">Friends</span> <span class="count" id="count-friends"></span></h2>
-              <form id="form-add" class="form inline add">
-                <input name="username" maxlength="16" placeholder="Username" aria-label="Friend's username" required />
-                <button class="btn primary" type="submit"><span data-l="pt">Adicionar</span><span data-l="en">Add</span></button>
-                <div class="msg" hidden></div>
-              </form>
-            </div>
-            <div class="msg" id="friends-msg" hidden></div>
-
-            <div id="box-incoming" hidden>
-              <h3><span data-l="pt">Pedidos recebidos</span><span data-l="en">Requests</span> <span class="count" id="count-incoming"></span></h3>
-              <ul class="friend-list" id="list-incoming"></ul>
-            </div>
-
-            <ul class="friend-list" id="list-friends"></ul>
-
-            <div id="box-outgoing" hidden>
-              <h3><span data-l="pt">Pedidos enviados</span><span data-l="en">Sent requests</span></h3>
-              <ul class="friend-list" id="list-outgoing"></ul>
-            </div>
-          </section>
+            </section>
+          </div>
         </div>
       </div>
       <!-- editor da foto: zoom, arrastar e encaixar -->

@@ -94,46 +94,28 @@ $("#form-login")?.addEventListener("submit", async (e) => {
 });
 
 /* ------------------------------------------------------------------ criar conta */
-const regUser = $("#reg-username");
-let checkTimer;
-regUser?.addEventListener("input", () => {
-  clearTimeout(checkTimer);
-  const hint = $("#reg-username-hint");
-  const name = regUser.value.trim();
-  if (!name) return msg(hint, "", "info");
-  if (!USERNAME_RE.test(name))
-    return msg(hint, t("3 a 16 caracteres: letras, números e _", "3 to 16 characters: letters, numbers and _"), "error");
-  checkTimer = setTimeout(async () => {
-    const { data, error } = await sb.rpc("username_available", { name });
-    if (regUser.value.trim() !== name) return;
-    if (error) return msg(hint, "", "info");
-    msg(hint, data ? t("✓ Apelido livre", "✓ Username available") : t("Esse apelido já está em uso.", "This username is taken."), data ? "ok" : "error");
-  }, 400);
-});
+// A Conta EMGN pede só nome, sobrenome, e-mail e senha. O @ do Perfil APSO é criado sozinho pelo banco
+// (supabase/005_auto_username.sql) e a pessoa escolhe o dela no Perfil APSO, sem gastar troca.
+const cleanName = (s) => String(s || "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
 
 $("#form-register")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.currentTarget;
   const out = $(".msg.form-msg", f);
-  const username = f.username.value.trim();
+  const first_name = cleanName(f.first.value);
+  const last_name = cleanName(f.last.value);
   const email = f.email.value.trim();
   const password = f.password.value;
 
-  if (!USERNAME_RE.test(username))
-    return msg(out, t("O apelido precisa ter 3 a 16 caracteres: letras, números e _", "The username needs 3 to 16 characters: letters, numbers and _"));
+  if (!first_name) return msg(out, t("Escreva o seu nome.", "Type your first name."));
   if (password.length < 8) return msg(out, t("A senha precisa ter pelo menos 8 caracteres.", "The password needs at least 8 characters."));
   if (password !== f.password2.value) return msg(out, t("As senhas não são iguais.", "The passwords don't match."));
 
   busy(f, true);
-  const free = await sb.rpc("username_available", { name: username });
-  if (free.error || !free.data) {
-    busy(f, false);
-    return msg(out, free.error ? explain(free.error) : t("Esse apelido já está em uso.", "This username is taken."));
-  }
   const { data, error } = await sb.auth.signUp({
     email,
     password,
-    options: { data: { username }, emailRedirectTo: url("account/confirmed/") },
+    options: { data: { first_name, last_name }, emailRedirectTo: url("account/confirmed/") },
   });
   busy(f, false);
   if (error) return msg(out, explain(error));
@@ -186,10 +168,11 @@ const EXTRA = {
   mc: "mc_uuid,mc_verified,renamed_from", // 002_minecraft_link.sql (repositório do Peppa Client)
   avatar: "avatar_path", // supabase/003_avatars.sql (este repositório)
   names: "display_name", // supabase/004_names.sql (este repositório)
+  auto: "username_auto", // supabase/005_auto_username.sql (este repositório)
 };
 // Rápido: o banco já tem todas as colunas, então vai tudo numa consulta só.
 // Só se essa consulta der erro é que testa coluna por coluna (probeCols).
-const ALL_COLS = { have: { mc: true, avatar: true, names: true }, list: ["id,username,mc_name", ...Object.values(EXTRA)].join(",") };
+const ALL_COLS = { have: { mc: true, avatar: true, names: true, auto: true }, list: ["id,username,mc_name", ...Object.values(EXTRA)].join(",") };
 let colsPromise = null;
 let colsProbed = false;
 function profileCols() {
@@ -208,6 +191,7 @@ function probeCols() {
     if (have.mc) list.push(EXTRA.mc);
     if (have.avatar) list.push(EXTRA.avatar);
     if (have.names) list.push(EXTRA.names);
+    if (have.auto) list.push(EXTRA.auto);
     return { have, list: list.join(",") };
   })();
   return colsPromise;
@@ -232,6 +216,8 @@ function avatarHtml(p, extra = "") {
 }
 /** Nome que aparece para as pessoas: o de exibição, senão o de usuário. */
 const shownName = (p) => (p.display_name && p.display_name.trim()) || p.username;
+/** Nome da Conta EMGN (nome e sobrenome do cadastro). Sem nome cadastrado, usa o do Perfil APSO. */
+const accountName = (p) => [p.meta?.first_name, p.meta?.last_name].filter(Boolean).join(" ").trim() || shownName(p);
 const verifiedBadge = (p) =>
   p.mc_verified
     ? ` <span class="verified" title="Minecraft verificado / Verified Minecraft account">✓</span>`
@@ -254,7 +240,7 @@ async function loadMe(session) {
   try {
     localStorage.setItem("apso-profile", JSON.stringify(data));
   } catch {}
-  me = { ...data, email: session.user.email, created_at: session.user.created_at };
+  me = { ...data, email: session.user.email, created_at: session.user.created_at, meta: session.user.user_metadata || {} };
   paintMe(cols.have);
 }
 
@@ -267,7 +253,7 @@ function paintFromCache() {
     const cached = JSON.parse(localStorage.getItem("apso-profile") || "null");
     if (!login?.user?.id || cached?.id !== login.user.id) return;
     if (page === "account" && new URLSearchParams(location.search).has("logout")) return;
-    me = { ...cached, email: login.user.email, created_at: login.user.created_at };
+    me = { ...cached, email: login.user.email, created_at: login.user.created_at, meta: login.user.user_metadata || {} };
     meFromCache = true;
     paintMe(ALL_COLS.have);
     show("account");
@@ -275,16 +261,24 @@ function paintFromCache() {
 }
 
 function paintMe(have = {}) {
-  $("#me-username").innerHTML = esc(shownName(me)) + verifiedBadge(me);
   rememberMe();
   if (me.created_at) {
     const d = (lang) => new Date(me.created_at).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
     $("#me-since").innerHTML = t(`Membro desde ${d("pt-BR")}`, `Member since ${d("en-US")}`);
   }
-  $("#me-avatar").innerHTML = avatarHtml(me, "big");
+  $("#me-avatar").innerHTML = avatarHtml(me);
 
-  // Conta EMGN (/account/): dados pessoais e o atalho para o Perfil APSO
+  // Conta EMGN (/account/): nome da pessoa, dados pessoais e o atalho para o Perfil APSO
   if (page === "account") {
+    $("#me-username").textContent = accountName(me);
+    $("#me-fullname").textContent = accountName(me);
+    $("#me-mail-short").textContent = maskEmail(me.email);
+    $("#me-avatar-big").innerHTML = avatarHtml(me, "big");
+    const fn = $("#form-names");
+    if (!fn.contains(document.activeElement)) {
+      fn.first.value = me.meta?.first_name || "";
+      fn.last.value = me.meta?.last_name || "";
+    }
     paintEmail();
     $("#apso-avatar").innerHTML = avatarHtml(me);
     $("#apso-handle").innerHTML = "@" + esc(me.username) + verifiedBadge(me);
@@ -292,7 +286,10 @@ function paintMe(have = {}) {
   }
 
   // Perfil APSO (/apso/profile/): @, nome, foto, Minecraft (os amigos vêm em loadFriends)
+  $("#me-username").innerHTML = esc(shownName(me)) + verifiedBadge(me);
   $("#me-handle").textContent = "@" + me.username;
+  $("#look-avatar").innerHTML = avatarHtml(me, "big");
+  $("#pick-username").hidden = !me.username_auto;
 
   // nomes: só aparece quando o banco já tem o 004_names.sql
   $("#names").hidden = !have.names;
@@ -334,7 +331,7 @@ function paintMe(have = {}) {
 function rememberMe() {
   try {
     // e-mail vai escondido pela metade (igual à página da conta), por causa de prints
-    localStorage.setItem("apso-me", JSON.stringify({ name: shownName(me), avatar: avatarSrc(me, 128), email: maskEmail(me.email) }));
+    localStorage.setItem("apso-me", JSON.stringify({ name: accountName(me), avatar: avatarSrc(me, 128), email: maskEmail(me.email) }));
   } catch {}
   window.paintHeaderAccount?.();
 }
@@ -372,7 +369,12 @@ async function paintUsernameRule() {
   btn.hidden = !can;
   const day = (lang) =>
     new Date(st.next_change_at).toLocaleString(lang, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-  if (!st || st.reason === "ok")
+  if (st?.reason === "auto")
+    rule.innerHTML = t(
+      "Este @ foi criado automaticamente. Escolha o seu: esta primeira troca não conta no limite.",
+      "This @ was created automatically. Pick yours: this first change doesn't count toward the limit."
+    );
+  else if (!st || st.reason === "ok")
     rule.innerHTML = t(
       "É o seu @ único, usado para adicionar amigos. Depois de trocar, você tem 1 hora para mudar de ideia (até 3 trocas). Depois disso, só 30 dias depois.",
       "Your unique @, used to add friends. After changing it, you have 1 hour to change your mind (up to 3 changes). After that, only 30 days later."
@@ -436,9 +438,45 @@ $("#form-username")?.addEventListener("submit", async (e) => {
   }
   me.username = v;
   me.renamed_from = null;
+  me.username_auto = false;
   paintMe((await profileCols()).have);
   msg(out, t(`✓ Agora você é @${esc(v)}`, `✓ You're now @${esc(v)}`), "ok");
 });
+
+/* nome e sobrenome da Conta EMGN (ficam nos dados do login; só a pessoa vê) */
+$("#form-names")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const out = $(".msg", f);
+  const first_name = cleanName(f.first.value);
+  const last_name = cleanName(f.last.value);
+  if (!first_name) return msg(out, t("Escreva o seu nome.", "Type your first name."));
+  busy(f, true);
+  const { data, error } = await sb.auth.updateUser({ data: { first_name, last_name } });
+  busy(f, false);
+  if (error) return msg(out, explain(error));
+  me.meta = data.user?.user_metadata || { ...me.meta, first_name, last_name };
+  paintMe((await profileCols()).have);
+  msg(out, t("✓ Salvo", "✓ Saved"), "ok");
+});
+
+/* menu do lado esquerdo: troca de aba sem sair da página (o endereço guarda a aba: #security, #friends…) */
+const tabs = [...document.querySelectorAll(".dash-nav [data-tab]")];
+function openTab(name) {
+  if (!tabs.length) return;
+  if (!tabs.some((a) => a.dataset.tab === name)) name = tabs[0].dataset.tab;
+  tabs.forEach((a) => a.setAttribute("aria-current", a.dataset.tab === name ? "page" : "false"));
+  document.querySelectorAll("[data-tab-panel]").forEach((p) => (p.hidden = p.dataset.tabPanel !== name));
+}
+tabs.forEach((a) =>
+  a.addEventListener("click", (e) => {
+    e.preventDefault();
+    history.replaceState(null, "", "#" + a.dataset.tab);
+    openTab(a.dataset.tab);
+    scrollTo({ top: 0 });
+  })
+);
+openTab(location.hash.slice(1));
 
 /* e-mail escondido (botão de olho), para não aparecer em prints */
 let emailShown = false;
@@ -771,6 +809,7 @@ async function loadFriends() {
   $("#list-incoming").innerHTML = incoming.map((x) => row(x.fr, x.peer, "in")).join("");
   $("#box-incoming").hidden = !incoming.length;
   $("#count-incoming").textContent = incoming.length;
+  $("#count-incoming-side").textContent = incoming.length || "";
 
   $("#list-friends").innerHTML = friends.length
     ? friends.map((x) => row(x.fr, x.peer, "friend")).join("")
