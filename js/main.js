@@ -93,6 +93,32 @@ window.paintHeaderAccount = () => {
 };
 window.paintHeaderAccount();
 
+/* confirmação antes de sair da conta (por precaução). Devolve uma Promise: true = sair. */
+window.confirmSignOut = () =>
+  new Promise((resolve) => {
+    const dlg = document.createElement("dialog");
+    dlg.className = "confirm-box";
+    dlg.innerHTML = `
+      <form method="dialog">
+        <h2><span data-l="pt">Sair da conta?</span><span data-l="en">Sign out?</span></h2>
+        <p class="muted">
+          <span data-l="pt">Você vai precisar do e-mail e da senha para entrar de novo neste navegador.</span>
+          <span data-l="en">You'll need your email and password to sign in again on this browser.</span>
+        </p>
+        <div class="confirm-actions">
+          <button class="btn" value="no" type="submit" autofocus><span data-l="pt">Cancelar</span><span data-l="en">Cancel</span></button>
+          <button class="btn primary" value="yes" type="submit"><span data-l="pt">Sair</span><span data-l="en">Sign out</span></button>
+        </div>
+      </form>`;
+    document.body.append(dlg);
+    dlg.addEventListener("click", (e) => e.target === dlg && dlg.close("no")); // clicar fora cancela
+    dlg.addEventListener("close", () => {
+      resolve(dlg.returnValue === "yes");
+      dlg.remove();
+    });
+    dlg.showModal();
+  });
+
 /* cartão da conta (igual ao da Microsoft): clicar no nome abre, clicar fora ou Esc fecha */
 if (accLink) {
   // endereço da raiz do site a partir do link da conta (".../account/")
@@ -132,6 +158,13 @@ if (accLink) {
         </div>
       </div>`;
     card.querySelector(".acc-pic").append(pic);
+    // "Sair" pede confirmação antes
+    card.querySelector(".acc-top a").addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      const href = ev.currentTarget.href;
+      close();
+      if (await window.confirmSignOut()) location.href = href;
+    });
     card.querySelector(".acc-name").textContent = who.name || "";
     card.querySelector(".acc-mail").textContent = who.email || "";
     card.hidden = false;

@@ -883,6 +883,7 @@ async function signOutNow() {
 }
 $("#btn-logout")?.addEventListener("click", async (e) => {
   const b = e.currentTarget; // (depois de um await, e.currentTarget vira null)
+  if (window.confirmSignOut && !(await window.confirmSignOut())) return;
   b.disabled = true;
   await signOutNow();
   b.disabled = false;
