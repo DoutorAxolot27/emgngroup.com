@@ -101,7 +101,7 @@
             </div>
             <label>
               <span><span data-l="pt">Telefone (opcional)</span><span data-l="en">Phone (optional)</span></span>
-              <input name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="+55 11 91234-5678" />
+              <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+5511912345678" />
             </label>
             <label>
               <span>E-mail</span>
@@ -174,7 +174,7 @@
           <form id="form-mfa-login" class="form">
             <label>
               <span><span data-l="pt">Código</span><span data-l="en">Code</span></span>
-              <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required autofocus />
+              <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required autofocus />
             </label>
             <div class="msg" hidden></div>
             <button class="btn primary wide" type="submit"><span data-l="pt">Confirmar</span><span data-l="en">Confirm</span></button>
@@ -264,7 +264,7 @@
                   </label>
                   <label>
                     <span><span data-l="pt">Telefone (opcional)</span><span data-l="en">Phone (optional)</span></span>
-                    <input name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="+55 11 91234-5678" />
+                    <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+5511912345678" />
                   </label>
                   <div class="form-row">
                     <button class="btn" type="submit"><span data-l="pt">Salvar</span><span data-l="en">Save</span></button>
@@ -329,7 +329,7 @@
                     <li>
                       <span data-l="pt">Digite o código de 6 números que aparece no app:</span>
                       <span data-l="en">Type the 6-digit code shown in the app:</span>
-                      <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required />
+                      <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required />
                     </li>
                   </ol>
                   <div class="form-row">

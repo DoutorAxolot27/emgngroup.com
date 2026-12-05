@@ -224,14 +224,25 @@ $("#btn-mfa-off")?.addEventListener("click", async (e) => {
 // A Conta EMGN pede só nome, sobrenome, e-mail e senha. O @ do Perfil APSO é criado sozinho pelo banco
 // (supabase/005_auto_username.sql) e a pessoa escolhe o dela no Perfil APSO, sem gastar troca.
 const cleanName = (s) => String(s || "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
-/** Telefone: só números, +, espaço, traço e parênteses. Vazio é ok. false = inválido. */
+/** Telefone: só números (e um + no começo). Vazio é ok. false = inválido. */
 function cleanPhone(s) {
-  const v = String(s || "").replace(/[^\d+()\s-]/g, "").replace(/\s+/g, " ").trim().slice(0, 20);
+  const v = onlyPhone(s);
   if (!v) return "";
   const digits = v.replace(/\D/g, "").length;
   return digits >= 8 && digits <= 15 ? v : false;
 }
-const badPhone = () => t("Telefone inválido. Use só números, com DDD (ex.: +55 11 91234-5678).", "Invalid phone. Use numbers only, with area code (e.g. +1 555 123 4567).");
+const onlyPhone = (s) => String(s || "").replace(/(?!^\+)[^\d]/g, "").slice(0, 16);
+const badPhone = () => t("Telefone incompleto. Coloque o DDD (ex.: +5511912345678).", "Incomplete phone. Include the area code (e.g. +15551234567).");
+
+/* Campos que só aceitam número: o que não for número nem entra enquanto a pessoa digita ou cola. */
+function digitsOnly(input, clean) {
+  input.addEventListener("input", () => {
+    const v = clean(input.value);
+    if (v !== input.value) input.value = v;
+  });
+}
+document.querySelectorAll('input[name="code"]').forEach((i) => digitsOnly(i, (s) => s.replace(/\D/g, "").slice(0, 6)));
+document.querySelectorAll('input[name="phone"]').forEach((i) => digitsOnly(i, onlyPhone));
 
 $("#form-register")?.addEventListener("submit", async (e) => {
   e.preventDefault();
