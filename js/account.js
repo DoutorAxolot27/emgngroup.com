@@ -3,14 +3,14 @@
 // A chave abaixo é a pública (publishable): ela foi feita para ficar no site; quem protege os dados são as
 // regras RLS do banco. NUNCA coloque aqui a chave secret/service_role nem a senha do banco.
 
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+// A biblioteca do Supabase é carregada lá no fim (import dinâmico), depois de a tela já mostrar o perfil guardado.
+// Versão fixa: o navegador guarda em cache por muito tempo (com "@2" o CDN redireciona a cada visita).
+const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
 
 const SUPABASE_URL = "https://nqcxmgevgdkaeoafnboz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_IUKAKJsodc8ncssyP-wRtA_uju34MKx";
 
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "apso-conta" },
-});
+let sb = null; // criado no fim do arquivo
 
 // Qual página: "account" (Conta EMGN) | "profile" (Perfil APSO) | "confirmed" | "new-password"
 const page = document.body.dataset.page;
@@ -187,9 +187,18 @@ const EXTRA = {
   avatar: "avatar_path", // supabase/003_avatars.sql (este repositório)
   names: "display_name", // supabase/004_names.sql (este repositório)
 };
+// Rápido: o banco já tem todas as colunas, então vai tudo numa consulta só.
+// Só se essa consulta der erro é que testa coluna por coluna (probeCols).
+const ALL_COLS = { have: { mc: true, avatar: true, names: true }, list: ["id,username,mc_name", ...Object.values(EXTRA)].join(",") };
 let colsPromise = null;
+let colsProbed = false;
 function profileCols() {
-  colsPromise ??= (async () => {
+  colsPromise ??= Promise.resolve(ALL_COLS);
+  return colsPromise;
+}
+function probeCols() {
+  colsProbed = true;
+  colsPromise = (async () => {
     const have = {};
     for (const [k, cols] of Object.entries(EXTRA)) {
       const { error } = await sb.from("profiles").select(cols).limit(1);
@@ -231,13 +240,38 @@ const verifiedBadge = (p) =>
 /* ------------------------------------------------------------------ minha conta */
 let me = null; // { id, email, username, mc_name, mc_uuid?, mc_verified?, renamed_from?, avatar_path? }
 let beat = null;
+let meFromCache = false; // true enquanto a tela mostra o perfil guardado no navegador (antes do banco responder)
 
 async function loadMe(session) {
-  const cols = await profileCols();
-  const { data, error } = await sb.from("profiles").select(cols.list).eq("id", session.user.id).single();
+  let cols = await profileCols();
+  let { data, error } = await sb.from("profiles").select(cols.list).eq("id", session.user.id).single();
+  if (error && !colsProbed) {
+    cols = await probeCols();
+    ({ data, error } = await sb.from("profiles").select(cols.list).eq("id", session.user.id).single());
+  }
   if (error) throw error;
+  meFromCache = false;
+  try {
+    localStorage.setItem("apso-profile", JSON.stringify(data));
+  } catch {}
   me = { ...data, email: session.user.email, created_at: session.user.created_at };
   paintMe(cols.have);
+}
+
+/* Abre na hora: se já entrou antes neste navegador, mostra o perfil guardado
+   enquanto a biblioteca e o banco carregam. Depois troca pelos dados de verdade. */
+function paintFromCache() {
+  if (page !== "account" && page !== "profile") return;
+  try {
+    const login = JSON.parse(localStorage.getItem("apso-conta") || "null");
+    const cached = JSON.parse(localStorage.getItem("apso-profile") || "null");
+    if (!login?.user?.id || cached?.id !== login.user.id) return;
+    if (page === "account" && new URLSearchParams(location.search).has("logout")) return;
+    me = { ...cached, email: login.user.email, created_at: login.user.created_at };
+    meFromCache = true;
+    paintMe(ALL_COLS.have);
+    show("account");
+  } catch {}
 }
 
 function paintMe(have = {}) {
@@ -268,7 +302,7 @@ function paintMe(have = {}) {
     fd.display.placeholder = me.username;
     const fu = $("#form-username");
     if (document.activeElement !== fu.username) fu.username.value = me.username;
-    paintUsernameRule();
+    if (sb) paintUsernameRule(); // no cache (antes da biblioteca), a regra vem quando o banco responder
   }
 
   // foto: só aparece quando o banco já tem o sistema de fotos
@@ -307,6 +341,7 @@ function rememberMe() {
 function forgetMe() {
   try {
     localStorage.removeItem("apso-me");
+    localStorage.removeItem("apso-profile");
   } catch {}
   window.paintHeaderAccount?.();
 }
@@ -872,11 +907,18 @@ if (hash.get("error")) {
   if (box) msg(box, t("Esse link não funciona mais (pode ter expirado). Peça um novo.", "This link no longer works (it may have expired). Request a new one."));
 }
 
+// Primeiro mostra o que está guardado; só então baixa a biblioteca e fala com o banco.
+paintFromCache();
+const { createClient } = await import(SUPABASE_JS);
+sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "apso-conta" },
+});
+
 sb.auth.onAuthStateChange((event, session) => {
   // A renovação automática do login não muda nada na tela.
   if (event === "TOKEN_REFRESHED") return;
-  // Já está mostrando a conta desta pessoa: não recarrega tudo de novo.
-  if ((page === "account" || page === "profile") && session && me?.id === session.user.id && event !== "USER_UPDATED") return;
+  // Já está mostrando a conta desta pessoa (dados do banco, não do cache): não recarrega tudo de novo.
+  if ((page === "account" || page === "profile") && session && me?.id === session.user.id && !meFromCache && event !== "USER_UPDATED") return;
   // O Supabase pede para não fazer outras chamadas dentro deste callback.
   setTimeout(() => render(event, session), 0);
 });
