@@ -61,14 +61,32 @@ paintLangBtn();
 /* ---------- topo: nome e foto de quem entrou na Conta APSO ---------- */
 // A página da conta (js/account.js) guarda { name, avatar } em "apso-me". Sem login, mostra "Conta APSO".
 const accLink = document.querySelector(".hd-account");
+// nas páginas da APSO o topo mostra só o Perfil APSO (não a Conta EMGN)
+const isApso = document.body.classList.contains("apso");
+if (accLink && isApso) {
+  accLink.href = new URL("../apso/profile/", accLink.href).href;
+  accLink.innerHTML = accLink.innerHTML.replace("Conta EMGN", "Perfil APSO").replace("EMGN Account", "APSO Profile");
+}
 const accDefault = accLink?.innerHTML;
+/** nome que aparece: nas páginas da APSO, o nome de exibição do perfil */
+const headName = (who) => {
+  if (!isApso || !who?.name) return who?.name;
+  if (!who.apsoName) {
+    // guardado antes desta versão: pega do perfil salvo
+    try {
+      const p = JSON.parse(localStorage.getItem("apso-profile") || "null");
+      if (p) Object.assign(who, { apsoName: (p.display_name || "").trim() || p.username, handle: p.username });
+    } catch {}
+  }
+  return who.apsoName || who.handle || who.name;
+};
 window.paintHeaderAccount = () => {
   if (!accLink) return;
   let who = null;
   try {
     if (localStorage.getItem("apso-conta")) who = JSON.parse(localStorage.getItem("apso-me") || "null");
   } catch {}
-  if (!who?.name) {
+  if (!headName(who)) {
     accLink.innerHTML = accDefault;
     accLink.classList.remove("signed-in");
     return;
@@ -83,12 +101,12 @@ window.paintHeaderAccount = () => {
   } else {
     const letter = document.createElement("span");
     letter.className = "hd-letter";
-    letter.textContent = who.name.slice(0, 1).toUpperCase();
+    letter.textContent = headName(who).slice(0, 1).toUpperCase();
     accLink.append(letter);
   }
   const name = document.createElement("span");
   name.className = "hd-name";
-  name.textContent = who.name;
+  name.textContent = headName(who);
   accLink.append(name);
 };
 window.paintHeaderAccount();
@@ -142,10 +160,17 @@ if (accLink) {
     } catch {}
     const pic = who.avatar
       ? Object.assign(document.createElement("img"), { src: who.avatar, alt: "" })
-      : Object.assign(document.createElement("span"), { className: "hd-letter", textContent: (who.name || "?").slice(0, 1).toUpperCase() });
+      : Object.assign(document.createElement("span"), { className: "hd-letter", textContent: (headName(who) || "?").slice(0, 1).toUpperCase() });
+    const brand = isApso
+      ? `<img src="${root}assets/apso/peppa.png" alt="" width="20" height="20" style="image-rendering: pixelated" />APSO`
+      : `<img src="${root}assets/emgn/emgn-logo-cinza.png" alt="" width="20" height="20" />EMGN`;
+    const links = isApso
+      ? `<a href="${root}apso/profile/"><span data-l="pt">Ver perfil</span><span data-l="en">View profile</span></a>`
+      : `<a href="${root}account/"><span data-l="pt">Ver conta</span><span data-l="en">View account</span></a>
+          <a href="${root}apso/profile/"><span data-l="pt">Perfil APSO</span><span data-l="en">APSO Profile</span></a>`;
     card.innerHTML = `
       <div class="acc-top">
-        <span class="acc-brand"><img src="${root}assets/emgn/emgn-logo-cinza.png" alt="" width="20" height="20" />EMGN</span>
+        <span class="acc-brand">${brand}</span>
         <a href="${root}account/?logout=1"><span data-l="pt">Sair</span><span data-l="en">Sign out</span></a>
       </div>
       <div class="acc-body">
@@ -153,8 +178,7 @@ if (accLink) {
         <div class="acc-info">
           <strong class="acc-name"></strong>
           <span class="acc-mail"></span>
-          <a href="${root}account/"><span data-l="pt">Ver conta</span><span data-l="en">View account</span></a>
-          <a href="${root}apso/profile/"><span data-l="pt">Perfil APSO</span><span data-l="en">APSO Profile</span></a>
+          ${links}
         </div>
       </div>`;
     card.querySelector(".acc-pic").append(pic);
@@ -165,8 +189,8 @@ if (accLink) {
       close();
       if (await window.confirmSignOut()) location.href = href;
     });
-    card.querySelector(".acc-name").textContent = who.name || "";
-    card.querySelector(".acc-mail").textContent = who.email || "";
+    card.querySelector(".acc-name").textContent = headName(who) || "";
+    card.querySelector(".acc-mail").textContent = isApso ? (who.handle ? "@" + who.handle : "") : who.email || "";
     card.hidden = false;
     accLink.setAttribute("aria-expanded", "true");
   });

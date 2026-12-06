@@ -490,7 +490,11 @@ function paintMe(have = {}) {
 function rememberMe() {
   try {
     // e-mail vai escondido pela metade (igual à página da conta), por causa de prints
-    localStorage.setItem("apso-me", JSON.stringify({ name: accountName(me), avatar: avatarSrc(me, 128), email: maskEmail(me.email) }));
+    // name/email = Conta EMGN; apsoName/handle = Perfil APSO (as páginas da APSO mostram só o perfil)
+    localStorage.setItem(
+      "apso-me",
+      JSON.stringify({ name: accountName(me), avatar: avatarSrc(me, 128), email: maskEmail(me.email), apsoName: shownName(me), handle: me.username || "" })
+    );
   } catch {}
   window.paintHeaderAccount?.();
 }
