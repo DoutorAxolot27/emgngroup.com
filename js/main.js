@@ -63,6 +63,8 @@ paintLangBtn();
 const accLink = document.querySelector(".hd-account");
 // nas páginas da APSO o topo mostra só o Perfil APSO (não a Conta EMGN)
 const isApso = document.body.classList.contains("apso");
+// raiz do site, lida antes de trocar o link (o link da conta é ".../account/")
+const siteRoot = accLink ? new URL("../", accLink.href).href : "";
 if (accLink && isApso) {
   accLink.href = new URL("../apso/profile/", accLink.href).href;
   accLink.innerHTML = accLink.innerHTML.replace("Conta EMGN", "Perfil APSO").replace("EMGN Account", "APSO Profile");
@@ -140,7 +142,7 @@ window.confirmSignOut = () =>
 /* cartão da conta (igual ao da Microsoft): clicar no nome abre, clicar fora ou Esc fecha */
 if (accLink) {
   // endereço da raiz do site a partir do link da conta (".../account/")
-  const root = new URL("../", accLink.href).href;
+  const root = siteRoot;
   const card = document.createElement("div");
   card.className = "acc-card";
   card.hidden = true;
