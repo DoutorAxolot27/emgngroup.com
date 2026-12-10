@@ -1,0 +1,395 @@
+/* Dotohoz: site pessoal do DoutorAxolot27. Visual próprio, mais divertido que o da EMGN. */
+:root {
+  --roxo: #381d78;
+  --roxo-btn: #6a4fae;
+  --oliva: #827219;
+  --azul: #08365f;
+  --amarelo: #f1c40f;
+  --ciano: #00f0ff;
+  --side: 250px;
+}
+html[data-lang="pt"] [data-l="en"],
+html[data-lang="en"] [data-l="pt"],
+html:not([data-lang]) [data-l="pt"] {
+  display: none !important;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  font-family: "Lexend", system-ui, sans-serif;
+  color: #fff;
+  background: var(--oliva);
+}
+a {
+  color: inherit;
+}
+img {
+  max-width: 100%;
+}
+
+/* barra lateral roxa */
+.side {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--side);
+  background: var(--roxo);
+  padding: 2.5rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  z-index: 5;
+}
+.side-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.6rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.side-brand img {
+  border-radius: 8px;
+}
+.side-nav {
+  display: grid;
+  gap: 1rem;
+}
+.side-nav a {
+  font-weight: 600;
+  text-decoration: none;
+}
+.side-nav a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--amarelo);
+  text-underline-offset: 5px;
+}
+.side-lang {
+  margin-top: auto;
+  align-self: start;
+  font: inherit;
+  color: #fff;
+  background: transparent;
+  border: 2px solid #fff6;
+  border-radius: 6px;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+}
+main,
+.socials {
+  margin-left: var(--side);
+}
+section {
+  scroll-margin-top: 0;
+}
+
+/* faixas de topo de cada parte */
+.banner {
+  min-height: 380px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: var(--banner-color) center / cover no-repeat;
+  background-image: var(--banner-img, none);
+}
+.banner h1 {
+  margin: 0;
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  line-height: 1.05;
+}
+.banner p {
+  font-size: clamp(1.3rem, 2.6vw, 2rem);
+  font-weight: 600;
+  margin: 1.2rem 0 0;
+}
+.banner-inicio {
+  --banner-color: #8d8a3a;
+}
+.banner-mods {
+  --banner-color: #3d8fe0;
+  min-height: 300px;
+  border-bottom: 18px solid;
+  border-image: repeating-linear-gradient(90deg, #000 0 40px, #fff 40px 80px) 18;
+}
+.banner-gotanewz {
+  --banner-color: #4a3a6e;
+  min-height: 300px;
+}
+.tag-red {
+  background: #d60000;
+  color: #111;
+  padding: 0 0.15em;
+  font-size: clamp(2.5rem, 5vw, 3.4rem) !important;
+}
+.tag-white {
+  background: #fff;
+  color: #111;
+  padding: 0 0.15em;
+  text-decoration: underline;
+  font-size: clamp(2.5rem, 5vw, 3.4rem) !important;
+}
+
+/* faixa azul com os 3 botões */
+.strip {
+  background: var(--azul);
+  border-top: 10px solid var(--oliva);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  padding: 1.6rem clamp(1.5rem, 4vw, 4rem);
+}
+.pill {
+  display: inline-block;
+  text-align: center;
+  background: var(--roxo-btn);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.55rem 1.2rem;
+  border-radius: 4px;
+}
+.pill:hover {
+  filter: brightness(1.15);
+}
+.pill-red {
+  background: #e00000;
+}
+
+.olive {
+  background: var(--oliva);
+  padding: 3rem clamp(1.5rem, 4vw, 4rem);
+  border-top: 2px solid var(--amarelo);
+}
+.navy {
+  background: var(--azul);
+  padding: 2.5rem clamp(1.5rem, 4vw, 4rem);
+}
+.center {
+  text-align: center;
+}
+.big {
+  font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+  font-weight: 600;
+}
+
+/* início */
+.welcome {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+.welcome h2 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  margin: 0 0 1rem;
+  line-height: 1.2;
+}
+.welcome p {
+  font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0 0 1rem;
+}
+.universe {
+  background: var(--azul);
+  border: 3px solid var(--amarelo);
+  border-radius: 10px;
+  padding: 1.6rem;
+  text-align: center;
+}
+.universe img {
+  border-radius: 12px;
+}
+.universe h3 {
+  font-size: 1.7rem;
+  margin: 0.6rem 0;
+  color: var(--ciano);
+}
+.universe p {
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+/* mods */
+.mods-note {
+  text-align: center;
+  margin: 0 0 2rem;
+  opacity: 0.9;
+}
+.mods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 2rem;
+}
+.mod {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+}
+.mod img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  image-rendering: pixelated;
+  border-radius: 4px;
+}
+.mod h3 {
+  margin: 0.3rem 0 0;
+  font-size: 1.4rem;
+  color: #4a8cff;
+  text-transform: uppercase;
+}
+.mod p {
+  margin: 0;
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+.mod .btns {
+  display: grid;
+  gap: 0.45rem;
+  width: 100%;
+  margin-top: 0.3rem;
+}
+.mod .pill {
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+.mod .pill.mr {
+  background: #1bd96a;
+  color: #0b1a10;
+}
+.mod .pill.cf {
+  background: #f16436;
+}
+.mod small {
+  opacity: 0.75;
+}
+
+/* sobre */
+.about {
+  display: grid;
+  grid-template-columns: minmax(200px, 340px) 1fr;
+  gap: 3rem;
+  align-items: center;
+  min-height: 480px;
+}
+.about-pic img {
+  width: 100%;
+  image-rendering: pixelated;
+}
+.cyan {
+  color: var(--ciano);
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 0 0 1rem;
+}
+.about p {
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+.about .links a {
+  color: var(--amarelo);
+}
+
+/* redes */
+.socials {
+  background: var(--azul);
+  border-top: 2px solid var(--amarelo);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.6rem 2rem 1rem;
+}
+.soc {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: #fff;
+}
+.soc svg {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}
+.soc:hover {
+  transform: translateY(-3px);
+}
+.yt { background: #ff0000; }
+.tw { background: #9146ff; }
+.ig { background: #ff0069; }
+.x { background: #000; }
+.tt { background: #000; }
+.kick { background: #53fc18; color: #000; }
+.socials small {
+  flex-basis: 100%;
+  text-align: center;
+  opacity: 0.75;
+  margin-top: 0.6rem;
+}
+
+/* celular: a barra lateral vira barra no topo */
+@media (max-width: 800px) {
+  .side {
+    position: sticky;
+    top: 0;
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.2rem;
+    padding: 0.8rem 1rem;
+  }
+  .side-brand {
+    font-size: 1.2rem;
+  }
+  .side-brand img {
+    width: 28px;
+    height: 28px;
+  }
+  .side-nav {
+    display: flex;
+    gap: 1rem;
+    order: 3;
+    flex-basis: 100%;
+  }
+  .side-lang {
+    margin: 0 0 0 auto;
+  }
+  main,
+  .socials {
+    margin-left: 0;
+  }
+  .banner {
+    min-height: 240px;
+  }
+  .strip,
+  .welcome,
+  .about {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .about {
+    gap: 2rem;
+  }
+}
+/* mods sem logo próprio: logo da APSO Studios inteiro, sobre fundo escuro */
+.mod img.plain {
+  object-fit: contain;
+  background: #061f38;
+  padding: 1.5rem;
+  image-rendering: auto;
+}
+.universe img {
+  width: 220px;
+  height: auto;
+}
