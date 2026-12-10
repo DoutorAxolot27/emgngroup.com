@@ -45,3 +45,39 @@ fetch("downloads/mods.json", { cache: "no-cache" })
   .then((r) => (r.ok ? r.json() : {}))
   .then(paint)
   .catch(() => {});
+
+/* ---------- Sobre: minhas skins em 3D (skinview3d, versão fixa) ---------- */
+const SKINS = ["img/skin-1.png", "img/skin-2.png", "img/skin-3.png", "img/skin-4.png"];
+const skinCanvas = document.getElementById("skin-3d");
+if (skinCanvas) {
+  let i = 0;
+  let viewer = null;
+  const num = document.getElementById("skin-num");
+  const show = () => {
+    num.textContent = `${i + 1} / ${SKINS.length}`;
+    viewer?.loadSkin(SKINS[i]);
+  };
+  document.getElementById("skin-prev").addEventListener("click", () => { i = (i + SKINS.length - 1) % SKINS.length; show(); });
+  document.getElementById("skin-next").addEventListener("click", () => { i = (i + 1) % SKINS.length; show(); });
+
+  // só carrega a biblioteca quando o Sobre chega perto da tela
+  new IntersectionObserver((entries, obs) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    obs.disconnect();
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js";
+    s.onload = () => {
+      viewer = new skinview3d.SkinViewer({ canvas: skinCanvas, width: 260, height: 340, skin: SKINS[i] });
+      viewer.background = null;
+      viewer.zoom = 0.8;
+      viewer.autoRotate = true;
+      viewer.autoRotateSpeed = 0.6;
+      viewer.animation = new skinview3d.WaveAnimation();
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        viewer.autoRotate = false;
+        viewer.animation = null;
+      }
+    };
+    document.head.append(s);
+  }, { rootMargin: "300px" }).observe(skinCanvas);
+}

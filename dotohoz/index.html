@@ -109,7 +109,16 @@
       <!-- SOBRE -->
       <section id="sobre">
         <div class="navy about">
-          <div class="about-pic"><img src="img/logo-apso.png" alt="" id="skin" /></div>
+          <div class="about-pic">
+            <!-- boneco 3D (skinview3d). Sem JavaScript, mostra a imagem da skin. -->
+            <canvas id="skin-3d" width="260" height="340" aria-label="Skin do DoutorAxolot27 em 3D"></canvas>
+            <div class="skin-btns">
+              <button type="button" id="skin-prev" aria-label="Skin anterior">◀</button>
+              <span id="skin-num">1 / 4</span>
+              <button type="button" id="skin-next" aria-label="Próxima skin">▶</button>
+            </div>
+            <small class="skin-tip"><span data-l="pt">Arraste para girar</span><span data-l="en">Drag to spin</span></small>
+          </div>
           <div>
             <h1 class="cyan">DOUTORAXOLOT27</h1>
             <p>

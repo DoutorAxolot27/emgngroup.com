@@ -501,3 +501,43 @@ section {
     display: none;
   }
 }
+
+/* skin 3D */
+#skin-3d {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  aspect-ratio: 260 / 340;
+  margin: 0 auto;
+  cursor: grab;
+}
+.skin-btns {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.4rem;
+  font-weight: 700;
+}
+.skin-btns button {
+  font: inherit;
+  width: 40px;
+  height: 36px;
+  border: var(--borda);
+  border-radius: 10px;
+  background: var(--amarelo);
+  box-shadow: 3px 3px 0 var(--preto);
+  cursor: pointer;
+}
+.skin-btns button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--preto);
+}
+.skin-tip {
+  display: block;
+  text-align: center;
+  margin-top: 0.4rem;
+  opacity: 0.6;
+  font-weight: 600;
+}
