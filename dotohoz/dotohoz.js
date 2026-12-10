@@ -35,7 +35,7 @@ function paint(files) {
       <h3>${m.name}</h3>
       <p>${span("pt", m.pt)}${span("en", m.en)}</p>
       <div class="btns">${site}${mr}${cf}</div>
-      ${f ? `<small>${f.mb} MB</small>` : ""}
+      ${f ? `<small>${f.mb >= 0.1 ? f.mb + " MB" : "&lt; 0.1 MB"}</small>` : ""}
     </article>`;
   }).join("");
 }
