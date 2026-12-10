@@ -557,3 +557,9 @@ section {
   box-shadow: 2px 2px 0 var(--preto);
   transform: rotate(4deg);
 }
+
+/* Instagram é desenhado só com contorno: o quadrado e o círculo não podem ser preenchidos */
+.ig svg rect,
+.ig svg circle:not(:last-child) {
+  fill: none;
+}
