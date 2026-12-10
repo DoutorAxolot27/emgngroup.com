@@ -541,3 +541,19 @@ section {
   opacity: 0.6;
   font-weight: 600;
 }
+
+/* minha cara no logo */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.logo img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  border: var(--borda);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 var(--preto);
+  transform: rotate(4deg);
+}
