@@ -1280,3 +1280,17 @@ html[data-theme="dark"] .dash-tab:not([hidden]) {
   justify-content: flex-end;
   gap: 0.6rem;
 }
+
+/* ---------- Dotohoz (página do criador) ---------- */
+.dotohoz section:not(.hero) {
+  padding: 2rem 0;
+}
+.wrap.narrow > * {
+  max-width: 860px;
+}
+.dotohoz h2 {
+  margin-bottom: 0.8rem;
+}
+.dotohoz .section-head p {
+  margin-top: 0.3rem;
+}
