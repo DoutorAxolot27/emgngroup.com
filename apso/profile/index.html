@@ -114,16 +114,6 @@
                 <div class="msg" id="renamed-msg" hidden></div>
 
                 <div id="names" hidden>
-                  <form id="form-username" class="form inline">
-                    <label>
-                      <span><span data-l="pt">Nome de usuário (@)</span><span data-l="en">Username (@)</span></span>
-                      <input name="username" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" />
-                    </label>
-                    <button class="btn" type="submit"><span data-l="pt">Trocar</span><span data-l="en">Change</span></button>
-                    <div class="msg" hidden></div>
-                    <small class="muted mc-note" id="username-rule"></small>
-                  </form>
-
                   <form id="form-display" class="form inline">
                     <label>
                       <span><span data-l="pt">Nome de exibição</span><span data-l="en">Display name</span></span>
@@ -135,6 +125,16 @@
                       <span data-l="pt">É o nome que as pessoas veem. Pode ser qualquer um e trocar quando quiser.</span>
                       <span data-l="en">The name people see. It can be anything and you can change it anytime.</span>
                     </small>
+                  </form>
+
+                  <form id="form-username" class="form inline">
+                    <label>
+                      <span><span data-l="pt">Nome de usuário (@)</span><span data-l="en">Username (@)</span></span>
+                      <input name="username" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" />
+                    </label>
+                    <button class="btn" type="submit"><span data-l="pt">Trocar</span><span data-l="en">Change</span></button>
+                    <div class="msg" hidden></div>
+                    <small class="muted mc-note" id="username-rule"></small>
                   </form>
                 </div>
 
