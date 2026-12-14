@@ -15,6 +15,29 @@ let sb = null; // criado no fim do arquivo
 // Qual página: "account" (Conta EMGN) | "profile" (Perfil APSO) | "confirmed" | "new-password"
 const page = document.body.dataset.page;
 
+/* S06: a página "nova senha" só troca a senha de quem chegou pelo link do e-mail.
+   A marca fica nesta aba (sessionStorage) para sobreviver a um recarregar e some ao trocar a senha ou sair. */
+const RECOVERY_KEY = "emgn-recovery";
+const markRecovery = () => {
+  try {
+    sessionStorage.setItem(RECOVERY_KEY, "1");
+  } catch {}
+};
+const isRecovery = () => {
+  try {
+    return sessionStorage.getItem(RECOVERY_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+const clearRecovery = () => {
+  try {
+    sessionStorage.removeItem(RECOVERY_KEY);
+  } catch {}
+};
+// o link do e-mail chega com #...type=recovery (a biblioteca apaga isso da barra de endereço logo depois)
+if (page === "new-password" && /(^|[#&])type=recovery(&|$)/.test(location.hash)) markRecovery();
+
 const APP = "apso-site";
 const ONLINE_MS = 150 * 1000; // igual ao launcher
 const USERNAME_RE = /^[A-Za-z0-9_]{3,16}$/;
@@ -68,7 +91,9 @@ function explain(err) {
     return t("Sem conexão com o servidor. Confira a internet.", "Can't reach the server. Check your connection.");
   if (m.includes("expired") || m.includes("invalid") && m.includes("link"))
     return t("Esse link expirou. Peça um novo.", "This link has expired. Request a new one.");
-  return t("Algo deu errado: ", "Something went wrong: ") + esc(err?.message || err);
+  // S05: o texto do servidor não vai para a tela (pode ter detalhe interno); fica só no console.
+  console.warn("[conta]", err);
+  return t("Algo deu errado. Tente de novo daqui a pouco.", "Something went wrong. Try again in a moment.");
 }
 
 /* ------------------------------------------------------------------ abas (entrar / criar / esqueci) */
@@ -307,10 +332,12 @@ $("#form-newpass")?.addEventListener("submit", async (e) => {
   const out = $(".msg", f);
   if (f.password.value.length < 8) return msg(out, t("A senha precisa ter pelo menos 8 caracteres.", "The password needs at least 8 characters."));
   if (f.password.value !== f.password2.value) return msg(out, t("As senhas não são iguais.", "The passwords don't match."));
+  if (!isRecovery()) return show("newpass-expired");
   busy(f, true);
   const { error } = await sb.auth.updateUser({ password: f.password.value });
   busy(f, false);
   if (error) return msg(out, explain(error));
+  clearRecovery();
   f.reset();
   show("newpass-done");
 });
@@ -539,6 +566,7 @@ function rememberMe() {
   window.paintHeaderAccount?.();
 }
 function forgetMe() {
+  clearRecovery();
   try {
     localStorage.removeItem("apso-me");
     localStorage.removeItem("apso-profile");
@@ -977,11 +1005,11 @@ function row(fr, peer, kind) {
     kind === "friend" ? status : kind === "in" ? t("Quer ser seu amigo", "Wants to be your friend") : t("Pedido enviado", "Request sent");
   const actions =
     kind === "in"
-      ? `<button class="btn small primary" data-accept="${fr.id}">${t("Aceitar", "Accept")}</button>
-         <button class="btn small" data-remove="${fr.id}">${t("Recusar", "Decline")}</button>`
+      ? `<button class="btn small primary" data-accept="${esc(fr.id)}">${t("Aceitar", "Accept")}</button>
+         <button class="btn small" data-remove="${esc(fr.id)}">${t("Recusar", "Decline")}</button>`
       : kind === "out"
-        ? `<button class="btn small" data-remove="${fr.id}">${t("Cancelar", "Cancel")}</button>`
-        : `<button class="btn small ghost" data-remove="${fr.id}" data-confirm="${esc(peer.username)}" title="Desfazer amizade / Unfriend">✕</button>`;
+        ? `<button class="btn small" data-remove="${esc(fr.id)}">${t("Cancelar", "Cancel")}</button>`
+        : `<button class="btn small ghost" data-remove="${esc(fr.id)}" data-confirm="${esc(peer.username)}" title="Desfazer amizade / Unfriend">✕</button>`;
   return `<li class="friend">
     ${avatarHtml(peer)}
     <div class="who"><strong>${esc(shownName(peer))}</strong>${verifiedBadge(peer)}${shownName(peer) !== peer.username ? ` <span class="muted">@${esc(peer.username)}</span>` : ""}${peer.mc_name && peer.mc_name.toLowerCase() !== peer.username.toLowerCase() ? ` <span class="muted">(${esc(peer.mc_name)})</span>` : ""}<small>${sub}</small></div>
@@ -1111,7 +1139,9 @@ function stopBeat() {
 async function render(event, session) {
   if (page === "new-password") {
     // O link do e-mail chega com type=recovery e cria uma sessão temporária para trocar a senha.
-    if (event === "PASSWORD_RECOVERY" || session) return $("[data-view='newpass-done']:not([hidden])") || show("newpass");
+    if (event === "PASSWORD_RECOVERY") markRecovery();
+    // S06: sessão comum (só estar logado) não basta para trocar a senha por aqui
+    if (session && isRecovery()) return $("[data-view='newpass-done']:not([hidden])") || show("newpass");
     return show("newpass-expired");
   }
   if (page === "confirmed") return show(session ? "confirmed" : "confirmed-nosession");
@@ -1133,9 +1163,18 @@ async function render(event, session) {
       show("login");
     return;
   }
-  // tem verificaÃ§Ã£o em duas etapas e ainda nÃ£o digitou o cÃ³digo: pede o cÃ³digo antes de abrir a conta
-  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+  // tem verificação em duas etapas e ainda não digitou o código: pede o código antes de abrir a conta
+  const { data: aal, error: aalError } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  // S01: se não deu para saber o nível do login, não abre a conta (falha segura)
+  if (aalError || !aal) {
+    stopBeat();
+    me = null;
+    forgetMe();
+    if (page === "profile") return show("signin");
+    show("login");
+    return msg($("#form-login .msg"), explain(aalError || "aal"));
+  }
+  if (aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
     stopBeat();
     me = null;
     forgetMe();

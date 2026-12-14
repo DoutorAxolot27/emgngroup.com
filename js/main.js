@@ -86,6 +86,12 @@ const headName = (who) => {
   }
   return who.apsoName || who.handle || who.name;
 };
+/** S11: a foto guardada no navegador só vale se for do armazenamento da conta ou da cabeça da skin */
+const safePic = (u) =>
+  typeof u === "string" &&
+  /^https:\/\/(nqcxmgevgdkaeoafnboz\.supabase\.co\/storage\/v1\/object\/public\/avatars\/|mc-heads\.net\/avatar\/)/.test(u)
+    ? u
+    : "";
 window.paintHeaderAccount = () => {
   if (!accLink) return;
   let who = null;
@@ -99,9 +105,9 @@ window.paintHeaderAccount = () => {
   }
   accLink.classList.add("signed-in");
   accLink.textContent = "";
-  if (who.avatar) {
+  if (safePic(who.avatar)) {
     const img = document.createElement("img");
-    img.src = who.avatar;
+    img.src = safePic(who.avatar);
     img.alt = "";
     accLink.append(img);
   } else {
@@ -164,8 +170,8 @@ if (accLink) {
     try {
       who = JSON.parse(localStorage.getItem("apso-me") || "{}");
     } catch {}
-    const pic = who.avatar
-      ? Object.assign(document.createElement("img"), { src: who.avatar, alt: "" })
+    const pic = safePic(who.avatar)
+      ? Object.assign(document.createElement("img"), { src: safePic(who.avatar), alt: "" })
       : Object.assign(document.createElement("span"), { className: "hd-letter", textContent: (headName(who) || "?").slice(0, 1).toUpperCase() });
     const brand = isApso
       ? `<img src="${root}assets/apso/peppa.png" alt="" width="20" height="20" style="image-rendering: pixelated" />APSO`
@@ -217,6 +223,9 @@ const dlBtn = document.getElementById("peppa-download");
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+const PEPPA_REL = "https://github.com/DoutorAxolot27/PeppaClient/releases/";
+const PEPPA_DL = PEPPA_REL + "download/";
+
 if (dlBtn) {
   // Uma chamada só à API (o limite sem login é 60 por hora): pega as últimas versões,
   // usa a mais nova para o botão e mostra a lista em "Novidades".
@@ -230,11 +239,14 @@ if (dlBtn) {
       const releases = all.filter((r) => !r.draft && !r.prerelease);
       const rel = releases[0];
       if (!rel) return;
-      const asset = (rel.assets || []).find((a) => a.name.toLowerCase().endsWith("-windows.zip"));
+      // S12: só aceita arquivo do repositório oficial, por https (nada de link trocado na resposta)
+      const asset = (rel.assets || []).find(
+        (a) => String(a.name).toLowerCase().endsWith("-windows.zip") && String(a.browser_download_url).startsWith(PEPPA_DL)
+      );
       if (asset) {
         dlBtn.href = asset.browser_download_url;
         if (info) {
-          const mb = (asset.size / 1048576).toFixed(1);
+          const mb = (Number(asset.size) / 1048576 || 0).toFixed(1);
           info.innerHTML =
             `<span data-l="pt">Versão ${esc(rel.tag_name)} · ${mb} MB · Windows</span>` +
             `<span data-l="en">Version ${esc(rel.tag_name)} · ${mb} MB · Windows</span>`;
@@ -253,7 +265,7 @@ if (dlBtn) {
               <span class="rel-date">
                 <span data-l="pt">${day(r.published_at, "pt-BR")}</span><span data-l="en">${day(r.published_at, "en-US")}</span>
               </span>
-              <a href="${esc(r.html_url)}" rel="noopener">
+              <a href="${esc(String(r.html_url).startsWith(PEPPA_REL) ? r.html_url : PEPPA_REL)}" rel="noopener">
                 <span data-l="pt">O que mudou →</span><span data-l="en">What changed →</span>
               </a>
             </li>`
