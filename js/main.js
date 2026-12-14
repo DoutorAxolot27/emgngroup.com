@@ -49,13 +49,17 @@ function paintLangBtn() {
   langBtn.textContent = pt ? "EN" : "PT";
   langBtn.setAttribute("aria-label", pt ? "Switch to English" : "Mudar para português");
 }
-langBtn?.addEventListener("click", () => {
-  const next = root.dataset.lang === "pt" ? "en" : "pt";
-  root.dataset.lang = next;
-  root.lang = next === "en" ? "en" : "pt-BR";
-  save({ lang: next });
+/** Troca o idioma do site. at = quando foi escolhido (para saber se vale o do navegador ou o da Conta EMGN).
+ *  fromAccount = veio da Conta EMGN (não avisa de volta, para não ficar indo e voltando). */
+window.setSiteLang = (lang, at = Date.now(), fromAccount = false) => {
+  if (lang !== "pt" && lang !== "en") return;
+  root.dataset.lang = lang;
+  root.lang = lang === "en" ? "en" : "pt-BR";
+  save({ lang, langAt: at });
   paintLangBtn();
-});
+  if (!fromAccount) dispatchEvent(new CustomEvent("emgn-lang", { detail: { lang, at } }));
+};
+langBtn?.addEventListener("click", () => window.setSiteLang(root.dataset.lang === "pt" ? "en" : "pt"));
 paintLangBtn();
 
 /* ---------- topo: nome e foto de quem entrou na Conta APSO ---------- */

@@ -381,6 +381,7 @@ const verifiedBadge = (p) =>
 let me = null; // { id, email, username, mc_name, mc_uuid?, mc_verified?, renamed_from?, avatar_path? }
 let beat = null;
 let meFromCache = false; // true enquanto a tela mostra o perfil guardado no navegador (antes do banco responder)
+let authEvent = null; // último evento do login (SIGNED_IN = acabou de entrar)
 
 async function loadMe(session) {
   let cols = await profileCols();
@@ -396,6 +397,7 @@ async function loadMe(session) {
   } catch {}
   me = { ...data, email: session.user.email, created_at: session.user.created_at, meta: session.user.user_metadata || {} };
   paintMe(cols.have);
+  syncLang();
 }
 
 /* Abre na hora: se já entrou antes neste navegador, mostra o perfil guardado
@@ -406,7 +408,7 @@ function paintFromCache() {
     const login = JSON.parse(localStorage.getItem("apso-conta") || "null");
     const cached = JSON.parse(localStorage.getItem("apso-profile") || "null");
     if (!login?.user?.id || cached?.id !== login.user.id) return;
-    // conta com verificaÃ§Ã£o em duas etapas e login ainda sem o cÃ³digo: nÃ£o mostra nada guardado
+    // conta com verificação em duas etapas e login ainda sem o código: não mostra nada guardado
     const aal = JSON.parse(atob(login.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).aal;
     if (login.user.factors?.some((x) => x.status === "verified") && aal !== "aal2") return;
     if (page === "account" && new URLSearchParams(location.search).has("logout")) return;
@@ -485,6 +487,44 @@ function paintMe(have = {}) {
     "info"
   );
 }
+
+/* ---------- idioma salvo na Conta EMGN ----------
+   Quem acabou de entrar recebe o idioma da conta. Se a pessoa trocou o idioma depois (neste
+   navegador, em qualquer página), o mais novo vence e vai para a conta. */
+function localLang() {
+  try {
+    return JSON.parse(localStorage.getItem("emgn") || "{}");
+  } catch {
+    return {};
+  }
+}
+async function saveLang(lang, at) {
+  if (!sb || !me) return;
+  const { data, error } = await sb.auth.updateUser({ data: { lang, lang_at: at } });
+  if (!error) me.meta = data.user?.user_metadata || { ...me.meta, lang, lang_at: at };
+}
+function syncLang() {
+  const meta = me?.meta || {};
+  const local = localLang();
+  const metaAt = Number(meta.lang_at) || 0;
+  const localAt = Number(local.langAt) || 0;
+  const accountWins = meta.lang && (authEvent === "SIGNED_IN" || metaAt >= localAt);
+  if (accountWins) {
+    if (meta.lang !== document.documentElement.dataset.lang || localAt !== metaAt) window.setSiteLang?.(meta.lang, metaAt, true);
+  } else if (local.lang && (local.lang !== meta.lang || localAt !== metaAt)) {
+    saveLang(local.lang, localAt || Date.now());
+  }
+  const sel = $("#lang-select");
+  if (sel) sel.value = document.documentElement.dataset.lang;
+}
+// trocou pelo botão PT/EN ou pela lista: salva na conta
+addEventListener("emgn-lang", (e) => {
+  const sel = $("#lang-select");
+  if (sel) sel.value = e.detail.lang;
+  saveLang(e.detail.lang, e.detail.at);
+});
+$("#lang-select")?.addEventListener("change", (e) => window.setSiteLang?.(e.target.value));
+if ($("#lang-select")) $("#lang-select").value = document.documentElement.dataset.lang;
 
 /* nome e foto guardados no navegador, para o topo de todas as páginas mostrar quem entrou (js/main.js) */
 function rememberMe() {
@@ -1130,6 +1170,7 @@ sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
 });
 
 sb.auth.onAuthStateChange((event, session) => {
+  authEvent = event;
   // A renovação automática do login não muda nada na tela.
   if (event === "TOKEN_REFRESHED") return;
   // Já está mostrando a conta desta pessoa (dados do banco, não do cache): não recarrega tudo de novo.
