@@ -1281,3 +1281,31 @@ html[data-theme="dark"] .dash-tab:not([hidden]) {
   gap: 0.6rem;
 }
 
+
+/* ---------- GotaNewZ (/news/) ---------- */
+.news-wrap > * {
+  max-width: 860px;
+}
+.news-list {
+  display: grid;
+  gap: 1rem;
+}
+.news-item {
+  background: var(--surface);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: 1.4rem 1.6rem;
+}
+html[data-theme="dark"] .news-item {
+  border: 1px solid var(--line);
+}
+.news-item h2 {
+  margin: 0.3rem 0 0.5rem;
+  font-size: 1.35rem;
+}
+.news-item p {
+  margin: 0 0 0.8rem;
+}
+.news-item a {
+  color: var(--link);
+}

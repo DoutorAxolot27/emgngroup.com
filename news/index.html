@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-lang="en" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GotaNewZ · EMGN</title>
+    <meta name="description" content="GotaNewZ: news from EMGN, APSO Studio and DoutorAxolot27." />
+    <meta name="theme-color" content="#07090b" />
+    <meta name="google" content="notranslate" />
+    <link rel="canonical" href="https://emgngroup.com/news/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="EMGN" />
+    <meta property="og:title" content="GotaNewZ · EMGN" />
+    <meta property="og:description" content="GotaNewZ: news from EMGN, APSO Studio and DoutorAxolot27." />
+    <meta property="og:url" content="https://emgngroup.com/news/" />
+    <meta property="og:image" content="https://emgngroup.com/assets/emgn/og-emgn.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../assets/emgn/emgn-logo-cinza.png" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/site.css" />
+    <script src="../js/theme.js"></script>
+    <script src="../js/main.js" defer></script>
+  </head>
+  <body>
+    <header class="hd">
+      <div class="hd-in">
+        <a class="hd-brand" href="../">
+          <img src="../assets/emgn/emgn-logo-cinza.png" alt="" width="28" height="28" />
+          <span>EMGN</span>
+        </a>
+        <nav class="hd-nav">
+          <a href="../#marcas"><span data-l="pt">Marcas</span><span data-l="en">Brands</span></a>
+          <a href="../apso/">APSO Studio</a>
+          <a href="../apso/#peppa">Peppa Client</a>
+        </nav>
+        <div class="hd-tools">
+          <button class="hd-btn" id="lang-btn" type="button">EN</button>
+          <button class="hd-btn" id="theme-btn" type="button">☀</button>
+          <a class="hd-account" href="../account/">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+            <span data-l="pt">Conta EMGN</span><span data-l="en">EMGN Account</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <h1>GotaNewZ</h1>
+          <p class="lead">
+            <span data-l="pt">As notícias da EMGN, da APSO Studio e do DoutorAxolot27, escritas por quem faz.</span>
+            <span data-l="en">News from EMGN, APSO Studio and DoutorAxolot27, written by the people who make it.</span>
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap news-wrap">
+          <div class="news-list" id="news-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ft">
+      <div class="in">
+        <div class="ft-cols">
+          <div>
+            <h4>EMGN</h4>
+            <a href="../"><span data-l="pt">Início</span><span data-l="en">Home</span></a>
+            <a href="../#marcas"><span data-l="pt">Marcas</span><span data-l="en">Brands</span></a>
+          </div>
+          <div>
+            <h4>APSO Studio</h4>
+            <a href="../apso/"><span data-l="pt">Início</span><span data-l="en">Home</span></a>
+            <a href="../apso/#peppa">Peppa Client</a>
+            <a href="../apso/#prints"><span data-l="pt">Prints</span><span data-l="en">Screenshots</span></a>
+          </div>
+          <div>
+            <h4><span data-l="pt">Conta EMGN</span><span data-l="en">EMGN Account</span></h4>
+            <a href="../account/"><span data-l="pt">Entrar</span><span data-l="en">Sign in</span></a>
+            <a href="../apso/profile/"><span data-l="pt">Perfil APSO</span><span data-l="en">APSO Profile</span></a>
+            <a href="../privacy/"><span data-l="pt">Privacidade</span><span data-l="en">Privacy</span></a>
+          </div>
+          <div>
+            <h4><span data-l="pt">Mais</span><span data-l="en">More</span></h4>
+            <a href="../support/"><span data-l="pt">Suporte</span><span data-l="en">Support</span></a>
+            <a href="../dotohoz/">Dotohoz</a>
+          </div>
+        </div>
+        <div class="ft-bottom">
+          <span>© <span data-year>2026</span> EMGN · EmpresasMultiGotaNexos</span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      // Notícias de /news/posts.json (as mesmas do GotaNewZ do Dotohoz). Texto sempre com textContent.
+      (async () => {
+        const box = document.getElementById("news-list");
+        const posts = await fetch("/news/posts.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+        posts.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        const both = (el, pt, en) => {
+          for (const [l, v] of [["pt", pt], ["en", en || pt]]) {
+            const s = document.createElement("span");
+            s.dataset.l = l;
+            s.textContent = v ?? "";
+            el.append(s);
+          }
+          return el;
+        };
+        const day = (d, lang) => new Date(`${d}T12:00:00`).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+        if (!posts.length) return both(box, "Nenhuma notícia ainda.", "No news yet.");
+        for (const p of posts) {
+          const art = document.createElement("article");
+          art.className = "news-item";
+          const meta = both(document.createElement("small"), `${p.brand || "GotaNewZ"} · ${day(p.date, "pt-BR")}`, `${p.brand || "GotaNewZ"} · ${day(p.date, "en-US")}`);
+          meta.className = "muted";
+          const h = both(document.createElement("h2"), p.title?.pt, p.title?.en);
+          const txt = both(document.createElement("p"), p.text?.pt, p.text?.en);
+          art.append(meta, h, txt);
+          if (p.link && /^(https:\/\/|\/)/.test(p.link)) {
+            const a = both(document.createElement("a"), "Saber mais ›", "Read more ›");
+            a.href = p.link;
+            art.append(a);
+          }
+          box.append(art);
+        }
+      })();
+    </script>
+  </body>
+</html>

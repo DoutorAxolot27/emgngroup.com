@@ -19,6 +19,27 @@ $mods = @(
   @{ id = "shaders";        dir = "APSO Shaders\APSO Shaders versões";             filter = "*.zip" }
 )
 
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+# lê o META-INF/mods.toml de dentro do .jar: versão do Minecraft e se precisa do APSO Core
+function Read-ModInfo($jar) {
+  $info = @{ mc = ""; core = $false }
+  if ($jar.Extension -ne ".jar") { return $info }
+  $zip = [IO.Compression.ZipFile]::OpenRead($jar.FullName)
+  try {
+    $entry = $zip.GetEntry("META-INF/mods.toml")
+    if ($entry) {
+      $reader = New-Object IO.StreamReader($entry.Open())
+      $toml = $reader.ReadToEnd(); $reader.Close()
+      # o primeiro modId é o do próprio mod; se outro "apso_core" aparece, é dependência
+      $self = [regex]::Match($toml, 'modId\s*=\s*"([^"]+)"').Groups[1].Value
+      $info.core = ($self -ne "apso_core") -and ($toml -match 'modId\s*=\s*"apso_core"')
+      $m = [regex]::Match($toml, 'modId\s*=\s*"minecraft"[\s\S]*?versionRange\s*=\s*"\[?([0-9.]+)')
+      if ($m.Success) { $info.mc = $m.Groups[1].Value }
+    }
+  } finally { $zip.Dispose() }
+  return $info
+}
+
 $list = [ordered]@{}
 foreach ($m in $mods) {
   $src = Join-Path $studio $m.dir
@@ -29,7 +50,10 @@ foreach ($m in $mods) {
   $name = "$($m.id)-$ver$($f.Extension)"
   Get-ChildItem $out -Filter "$($m.id)-*" | Where-Object Name -ne $name | Remove-Item -Force
   Copy-Item $f.FullName (Join-Path $out $name) -Force
-  $list[$m.id] = [ordered]@{ file = $name; version = $ver; mb = [math]::Round($f.Length / 1MB, 1) }
+  # todas as versões que existem na pasta (mais nova primeiro)
+  $all = Get-ChildItem -Path $src -Filter $m.filter -File | ForEach-Object { [regex]::Match($_.BaseName, '\d+(\.\d+)+').Value } | Where-Object { $_ } | Sort-Object { [version]($_ -replace '^(\d+\.\d+)$', '$1.0') } -Descending -Unique
+  $info = Read-ModInfo $f
+  $list[$m.id] = [ordered]@{ file = $name; version = $ver; mb = [math]::Round($f.Length / 1MB, 1); mc = $info.mc; core = $info.core; versions = @($all) }
   Write-Host ("ok {0,-15} {1}" -f $m.id, $name)
 }
 $json = $list | ConvertTo-Json

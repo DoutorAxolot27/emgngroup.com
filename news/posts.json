@@ -1,0 +1,24 @@
+[
+  {
+    "id": "2026-12-09-dotohoz",
+    "date": "2026-12-09",
+    "brand": "Dotohoz",
+    "title": { "pt": "O Dotohoz está no ar", "en": "Dotohoz is live" },
+    "text": {
+      "pt": "O site do DoutorAxolot27 ganhou casa nova dentro da EMGN, com todos os mods para baixar, as skins em 3D e as redes num lugar só.",
+      "en": "DoutorAxolot27's site has a new home inside EMGN, with every mod to download, the skins in 3D and the socials in one place."
+    },
+    "link": "/dotohoz/"
+  },
+  {
+    "id": "2026-12-05-peppa-0-3-15",
+    "date": "2026-12-05",
+    "brand": "APSO Studio",
+    "title": { "pt": "Peppa Client 0.3.15 saiu", "en": "Peppa Client 0.3.15 is out" },
+    "text": {
+      "pt": "Nova versão do launcher da APSO Studio, já disponível para baixar.",
+      "en": "A new version of APSO Studio's launcher, ready to download."
+    },
+    "link": "https://github.com/DoutorAxolot27/PeppaClient/releases/tag/v0.3.15"
+  }
+]
