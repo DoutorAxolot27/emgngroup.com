@@ -1315,3 +1315,20 @@ html[data-theme="dark"] .news-item {
   position: static;
   display: inline-block;
 }
+
+/* logos das marcas nos cartões: fundo com a cor da marca, sem pixelado */
+.brand-pic {
+  background: color-mix(in srgb, var(--c, #7f47ff) 22%, #101010);
+}
+.brand-pic img {
+  image-rendering: auto;
+  width: 110px;
+  object-fit: contain;
+}
+.hero-brand {
+  display: block;
+  height: 120px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1.5rem;
+}
