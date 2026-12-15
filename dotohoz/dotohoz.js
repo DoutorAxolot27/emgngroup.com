@@ -196,6 +196,7 @@ async function mod() {
   } else {
     rows.push(["Minecraft", escH(mc.join(", ") || "1.20.1")]);
     rows.push(["Loader", "Forge"]);
+    if (f?.modid) rows.push([T("ID do mod", "Mod ID"), `<code>${escH(f.modid)}</code>`]);
     if (f?.core) rows.push([T("Precisa de", "Needs"), `<a href="/dotohoz/mods/core/">APSO Core</a>`]);
   }
   if (f) rows.push([T("Versão mais nova", "Newest version"), `${escH(f.version)} · ${f.mb >= 0.1 ? f.mb + " MB" : "&lt; 0.1 MB"}`]);

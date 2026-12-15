@@ -22,7 +22,7 @@ $mods = @(
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 # lê o META-INF/mods.toml de dentro do .jar: versão do Minecraft e se precisa do APSO Core
 function Read-ModInfo($jar) {
-  $info = @{ mc = ""; core = $false }
+  $info = @{ mc = ""; core = $false; modid = "" }
   if ($jar.Extension -ne ".jar") { return $info }
   $zip = [IO.Compression.ZipFile]::OpenRead($jar.FullName)
   try {
@@ -32,6 +32,7 @@ function Read-ModInfo($jar) {
       $toml = $reader.ReadToEnd(); $reader.Close()
       # o primeiro modId é o do próprio mod; se outro "apso_core" aparece, é dependência
       $self = [regex]::Match($toml, 'modId\s*=\s*"([^"]+)"').Groups[1].Value
+      $info.modid = $self
       $info.core = ($self -ne "apso_core") -and ($toml -match 'modId\s*=\s*"apso_core"')
       $m = [regex]::Match($toml, 'modId\s*=\s*"minecraft"[\s\S]*?versionRange\s*=\s*"\[?([0-9.]+)')
       if ($m.Success) { $info.mc = $m.Groups[1].Value }
@@ -41,21 +42,25 @@ function Read-ModInfo($jar) {
 }
 
 $list = [ordered]@{}
+$keep = @("mods.json")
 foreach ($m in $mods) {
   $src = Join-Path $studio $m.dir
   $f = Get-ChildItem -Path $src -Filter $m.filter -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
   if (-not $f) { Write-Host "sem arquivo: $($m.id) ($src)"; continue }
-  # nome sem espaços para o link: core-1.2.55.jar
+  $info = Read-ModInfo $f
+  # nome do arquivo = ID de verdade do mod (o modId de dentro do .jar) + versão: apso_core-1.2.55.jar
+  $fileId = if ($info.modid) { $info.modid } else { "apso_$($m.id)" }
   $ver = [regex]::Match($f.BaseName, '\d+(\.\d+)+').Value
-  $name = "$($m.id)-$ver$($f.Extension)"
-  Get-ChildItem $out -Filter "$($m.id)-*" | Where-Object Name -ne $name | Remove-Item -Force
+  $name = "$fileId-$ver$($f.Extension)"
+  $keep += $name
   Copy-Item $f.FullName (Join-Path $out $name) -Force
   # todas as versões que existem na pasta (mais nova primeiro)
   $all = Get-ChildItem -Path $src -Filter $m.filter -File | ForEach-Object { [regex]::Match($_.BaseName, '\d+(\.\d+)+').Value } | Where-Object { $_ } | Sort-Object { [version]($_ -replace '^(\d+\.\d+)$', '$1.0') } -Descending -Unique
-  $info = Read-ModInfo $f
-  $list[$m.id] = [ordered]@{ file = $name; version = $ver; mb = [math]::Round($f.Length / 1MB, 1); mc = $info.mc; core = $info.core; versions = @($all) }
+  $list[$m.id] = [ordered]@{ file = $name; modid = $fileId; version = $ver; mb = [math]::Round($f.Length / 1MB, 1); mc = $info.mc; core = $info.core; versions = @($all) }
   Write-Host ("ok {0,-15} {1}" -f $m.id, $name)
 }
+# apaga as versões antigas (e os nomes antigos)
+Get-ChildItem $out -File | Where-Object { $keep -notcontains $_.Name } | Remove-Item -Force
 $json = $list | ConvertTo-Json
 [IO.File]::WriteAllText((Join-Path $out "mods.json"), $json, (New-Object Text.UTF8Encoding $false))
 Write-Host "pronto: $out\mods.json"

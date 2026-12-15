@@ -1309,3 +1309,9 @@ html[data-theme="dark"] .news-item {
 .news-item a {
   color: var(--link);
 }
+
+/* etiqueta "Em breve" no meio do texto (páginas das marcas) */
+.tag.tag-inline {
+  position: static;
+  display: inline-block;
+}

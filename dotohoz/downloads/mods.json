@@ -1,6 +1,7 @@
 {
     "core":  {
-                 "file":  "core-1.2.55.jar",
+                 "file":  "apso_core-1.2.55.jar",
+                 "modid":  "apso_core",
                  "version":  "1.2.55",
                  "mb":  8.9,
                  "mc":  "1.20.1",
@@ -33,7 +34,8 @@
                               ]
              },
     "tumcase":  {
-                    "file":  "tumcase-1.0.93.jar",
+                    "file":  "apsotumcase-1.0.93.jar",
+                    "modid":  "apsotumcase",
                     "version":  "1.0.93",
                     "mb":  4.7,
                     "mc":  "1.20.1",
@@ -43,7 +45,8 @@
                                  ]
                 },
     "aicarino":  {
-                     "file":  "aicarino-1.0.96.jar",
+                     "file":  "apso_aicarino-1.0.96.jar",
+                     "modid":  "apso_aicarino",
                      "version":  "1.0.96",
                      "mb":  1.4,
                      "mc":  "1.20.1",
@@ -112,7 +115,8 @@
                                   ]
                  },
     "customskins":  {
-                        "file":  "customskins-0.9.2.jar",
+                        "file":  "apso_customskins-0.9.2.jar",
+                        "modid":  "apso_customskins",
                         "version":  "0.9.2",
                         "mb":  0.3,
                         "mc":  "1.20.1",
@@ -134,7 +138,8 @@
                                      ]
                     },
     "simplemachines":  {
-                           "file":  "simplemachines-0.2.5.jar",
+                           "file":  "apso_simplemachines-0.2.5.jar",
+                           "modid":  "apso_simplemachines",
                            "version":  "0.2.5",
                            "mb":  0.2,
                            "mc":  "1.20.1",
@@ -148,7 +153,8 @@
                                         ]
                        },
     "zoom":  {
-                 "file":  "zoom-0.4.0.jar",
+                 "file":  "apso_zoom-0.4.0.jar",
+                 "modid":  "apso_zoom",
                  "version":  "0.4.0",
                  "mb":  0.1,
                  "mc":  "1.20.1",
@@ -162,7 +168,8 @@
                               ]
              },
     "eleti":  {
-                  "file":  "eleti-0.2.0.jar",
+                  "file":  "apsoeleti-0.2.0.jar",
+                  "modid":  "apsoeleti",
                   "version":  "0.2.0",
                   "mb":  1,
                   "mc":  "1.20.1",
@@ -173,7 +180,8 @@
                                ]
               },
     "shaders":  {
-                    "file":  "shaders-0.7.0.zip",
+                    "file":  "apso_shaders-0.7.0.zip",
+                    "modid":  "apso_shaders",
                     "version":  "0.7.0",
                     "mb":  0,
                     "mc":  "",
