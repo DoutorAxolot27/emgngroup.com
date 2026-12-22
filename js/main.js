@@ -278,6 +278,38 @@ if (dlBtn) {
     });
 }
 
+/* ---------- download do Newz Creator: o botão liga sozinho quando sai uma versão no GitHub ---------- */
+document.querySelectorAll("[data-download]").forEach((btn) => {
+  const repo = btn.dataset.download;
+  const base = `https://github.com/DoutorAxolot27/${repo}/releases/download/`;
+  fetch(`https://api.github.com/repos/DoutorAxolot27/${repo}/releases?per_page=5`, {
+    headers: { Accept: "application/vnd.github+json" },
+  })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((all) => {
+      // só aceita arquivo do repositório oficial, por https
+      const isFile = (a) =>
+        /(\.exe|\.msi|-windows\.zip)$/i.test(String(a.name)) && String(a.browser_download_url).startsWith(base);
+      const rel = all.find((r) => !r.draft && (r.assets || []).some(isFile));
+      if (!rel) return;
+      const asset = rel.assets.find(isFile);
+      btn.href = asset.browser_download_url;
+      btn.classList.remove("is-off");
+      btn.removeAttribute("aria-disabled");
+      btn.removeAttribute("role");
+      btn.innerHTML = '<span data-l="pt">⬇ Baixar para Windows</span><span data-l="en">⬇ Download for Windows</span>';
+      const info = document.querySelector(`[data-download-info="${repo}"]`);
+      const mb = (Number(asset.size) / 1048576 || 0).toFixed(1);
+      if (info)
+        info.innerHTML =
+          `<span data-l="pt">Versão ${esc(rel.tag_name)} · ${mb} MB · Windows</span>` +
+          `<span data-l="en">Version ${esc(rel.tag_name)} · ${mb} MB · Windows</span>`;
+    })
+    .catch(() => {
+      /* sem resposta do GitHub: o botão continua como "em breve" */
+    });
+});
+
 /* ---------- galeria de prints com zoom ---------- */
 const gallery = document.querySelector("[data-gallery]");
 const lb = document.getElementById("lightbox");

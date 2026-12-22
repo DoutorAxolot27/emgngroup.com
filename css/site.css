@@ -741,6 +741,11 @@ textarea {
 .btn:hover {
   border-color: var(--line-strong);
 }
+.btn.is-off,
+.btn.is-off:hover {
+  opacity: 0.5;
+  cursor: default;
+}
 .form input {
   border: 1px solid var(--line);
   background: var(--bg-soft);
