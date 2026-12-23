@@ -515,6 +515,16 @@ html[data-theme="light"] .slide {
     max-height: 220px;
   }
 }
+/* celular: o nome grande encolhe para caber inteiro numa linha */
+@media (max-width: 480px) {
+  .slide-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .slide h1,
+  .slide h2 {
+    font-size: min(1.9rem, calc((100vw - 3rem) * 0.083));
+  }
+}
 
 /* =========================================================
    Todas as páginas: o estilo antigo (style.css) ganha o visual novo
