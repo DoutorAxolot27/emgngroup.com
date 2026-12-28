@@ -65,13 +65,19 @@ function show(id) {
 }
 function msg(el, html, kind = "error") {
   if (!el) return;
-  el.className = `msg ${kind}`;
+  el.classList.remove("error", "ok", "info"); // só troca o tipo: as outras classes (form-msg) ficam
+  el.classList.add("msg", kind);
   el.innerHTML = html;
   el.hidden = !html;
 }
 function busy(form, on) {
   form.querySelectorAll("button, input").forEach((el) => (el.disabled = on));
 }
+
+/** Regra da senha nova: 8 ou mais caracteres, com letra e número (igual à opção "Letters and digits" do Supabase). */
+const goodPassword = (p) => p.length >= 8 && /[a-z]/i.test(p) && /[0-9]/.test(p);
+const weakPassword = () =>
+  t("A senha precisa ter pelo menos 8 caracteres, com letras e números.", "The password needs at least 8 characters, with letters and numbers.");
 
 /** Erros do Supabase em português/inglês simples. */
 function explain(err) {
@@ -83,8 +89,7 @@ function explain(err) {
     return t("Já existe uma conta com esse e-mail.", "There is already an account with this email.");
   if (m.includes("rate limit") || m.includes("too many"))
     return t("Muitas tentativas. Espere um pouco e tente de novo.", "Too many attempts. Wait a bit and try again.");
-  if (m.includes("password") && m.includes("6"))
-    return t("A senha precisa ter pelo menos 8 caracteres.", "The password needs at least 8 characters.");
+  if (err?.code === "weak_password" || (m.includes("password") && m.includes("should"))) return weakPassword();
   if (m.includes("same password") || m.includes("different from the old"))
     return t("A senha nova precisa ser diferente da antiga.", "The new password must be different from the old one.");
   if (m.includes("failed to fetch") || m.includes("network"))
@@ -142,18 +147,94 @@ function resetCaptcha(form) {
 }
 const needCaptcha = () => t("Confirme que você não é um robô.", "Please confirm you're not a robot.");
 
+/* ------------------------------------------------------------------ limite de tentativas */
+// 5 senhas erradas neste navegador = espera de 15 min, ou 30 se os 5 erros vieram em menos de 2 min.
+// Isto freia quem usa o site. Quem chama o servidor direto só encontra o limite por IP do Supabase
+// (travar por conta exige o hook "Password Verification Attempt", do plano Team).
+const MIN = 60_000;
+const MAX_TRIES = 5;
+const TRIES_KEY = "emgn-login-tries"; // { fails: [horários], until } — sem e-mail e sem senha
+function readTries() {
+  try {
+    const s = JSON.parse(localStorage.getItem(TRIES_KEY)) || {};
+    const now = Date.now();
+    const until = Number(s.until) || 0;
+    return {
+      fails: (Array.isArray(s.fails) ? s.fails : []).filter((x) => x <= now && now - x < 30 * MIN),
+      until: until > now && until <= now + 30 * MIN ? until : 0,
+    };
+  } catch {
+    return { fails: [], until: 0 };
+  }
+}
+function saveTries(s) {
+  try {
+    if (s) localStorage.setItem(TRIES_KEY, JSON.stringify(s));
+    else localStorage.removeItem(TRIES_KEY);
+  } catch {}
+}
+/** Conta uma senha errada. Devolve quantas tentativas restam (0 = começou a espera). */
+function countFail() {
+  const now = Date.now();
+  const fails = [...readTries().fails, now];
+  if (fails.length < MAX_TRIES) {
+    saveTries({ fails, until: 0 });
+    return MAX_TRIES - fails.length;
+  }
+  const fast = now - fails[fails.length - MAX_TRIES] < 2 * MIN;
+  saveTries({ fails: [], until: now + (fast ? 30 : 15) * MIN });
+  return 0;
+}
+let lockTimer = 0;
+/** Se estiver na espera, mostra o tempo que falta e devolve true. */
+function showLock(f) {
+  clearInterval(lockTimer);
+  const out = $(".msg", f);
+  const draw = () => {
+    const left = readTries().until - Date.now();
+    if (left <= 0) {
+      clearInterval(lockTimer);
+      msg(out, "");
+      return false;
+    }
+    const s = Math.ceil(left / 1000);
+    const time = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    msg(
+      out,
+      t(
+        `Muitas senhas erradas. Tente de novo em ${time}, ou use “Esqueci a senha”.`,
+        `Too many wrong passwords. Try again in ${time}, or use “Forgot password”.`
+      )
+    );
+    return true;
+  };
+  if (!draw()) return false;
+  lockTimer = setInterval(draw, 1000);
+  return true;
+}
+if ($("#form-login") && readTries().until) showLock($("#form-login"));
+
 /* ------------------------------------------------------------------ entrar */
 $("#form-login")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.currentTarget;
   const out = $(".msg", f);
+  if (showLock(f)) return;
   const captchaToken = captchaFor(f);
   if (captchaToken === null) return msg(out, needCaptcha());
   busy(f, true);
   const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value, options: { captchaToken } });
   busy(f, false);
   resetCaptcha(f);
-  if (error) return msg(out, explain(error));
+  if (error) {
+    const wrong = error.code === "invalid_credentials" || /invalid login/i.test(error.message || "");
+    if (!wrong) return msg(out, explain(error));
+    const left = countFail();
+    if (!left) return showLock(f);
+    const warn = left === 1 ? t(" Resta 1 tentativa.", " 1 attempt left.") : t(` Restam ${left} tentativas.`, ` ${left} attempts left.`);
+    return msg(out, explain(error) + warn);
+  }
+  saveTries(null);
   f.reset();
   // onAuthStateChange abre "Minha conta" (ou pede o código, se tiver verificação em duas etapas)
 });
@@ -281,7 +362,7 @@ $("#form-register")?.addEventListener("submit", async (e) => {
 
   if (!first_name) return msg(out, t("Escreva o seu nome.", "Type your first name."));
   if (phone === false) return msg(out, badPhone());
-  if (password.length < 8) return msg(out, t("A senha precisa ter pelo menos 8 caracteres.", "The password needs at least 8 characters."));
+  if (!goodPassword(password)) return msg(out, weakPassword());
   if (password !== f.password2.value) return msg(out, t("As senhas não são iguais.", "The passwords don't match."));
   const captchaToken = captchaFor(f);
   if (captchaToken === null) return msg(out, needCaptcha());
@@ -330,7 +411,7 @@ $("#form-newpass")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.currentTarget;
   const out = $(".msg", f);
-  if (f.password.value.length < 8) return msg(out, t("A senha precisa ter pelo menos 8 caracteres.", "The password needs at least 8 characters."));
+  if (!goodPassword(f.password.value)) return msg(out, weakPassword());
   if (f.password.value !== f.password2.value) return msg(out, t("As senhas não são iguais.", "The passwords don't match."));
   if (!isRecovery()) return show("newpass-expired");
   busy(f, true);
