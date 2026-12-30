@@ -13,11 +13,11 @@
   {
     "id": "2026-12-05-peppa-0-3-15",
     "date": "2026-12-05",
-    "brand": "APSO Studio",
+    "brand": "APSO Studios",
     "title": { "pt": "Peppa Client 0.3.15 saiu", "en": "Peppa Client 0.3.15 is out" },
     "text": {
-      "pt": "Nova versão do launcher da APSO Studio, já disponível para baixar.",
-      "en": "A new version of APSO Studio's launcher, ready to download."
+      "pt": "Nova versão do launcher da APSO Studios, já disponível para baixar.",
+      "en": "A new version of APSO Studios' launcher, ready to download."
     },
     "link": "https://github.com/DoutorAxolot27/PeppaClient/releases/tag/v0.3.15"
   }
