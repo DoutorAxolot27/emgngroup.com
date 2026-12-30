@@ -314,7 +314,9 @@ document.querySelectorAll("[data-download]").forEach((btn) => {
 const gallery = document.querySelector("[data-gallery]");
 const lb = document.getElementById("lightbox");
 if (gallery && lb && lb.showModal) {
-  const shots = [...gallery.querySelectorAll("a")];
+  // só os prints do idioma em uso (os do outro idioma ficam escondidos)
+  const all = [...gallery.querySelectorAll("a")];
+  let shots = all;
   const img = lb.querySelector("img");
   const cap = lb.querySelector(".lb-caption");
   let i = 0;
@@ -325,10 +327,11 @@ if (gallery && lb && lb.showModal) {
     cap.innerHTML = shots[i].querySelector("span").innerHTML;
     if (!lb.open) lb.showModal();
   };
-  shots.forEach((a, n) =>
+  all.forEach((a) =>
     a.addEventListener("click", (e) => {
       e.preventDefault();
-      open(n);
+      shots = all.filter((x) => x.offsetParent);
+      open(shots.indexOf(a));
     })
   );
   lb.querySelector(".lb-prev").addEventListener("click", () => open(i - 1));
